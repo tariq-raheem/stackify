@@ -1,0 +1,454 @@
+[
+  {
+    "id": "stk-001",
+    "slug": "aether-anc-headphones",
+    "title": "Aether Studio ANC Headphones",
+    "price": 329.00,
+    "originalPrice": 379.00,
+    "category": "Audio",
+    "rating": 4.9,
+    "reviewCount": 214,
+    "stock": 14,
+    "featured": true,
+    "isNew": false,
+    "tags": ["wireless", "anc", "bluetooth", "studio", "headphones"],
+    "variants": {
+      "colors": [
+        { "name": "Obsidian Matte", "hex": "#18181b" },
+        { "name": "Brushed Titanium", "hex": "#71717a" },
+        { "name": "Warm Sand", "hex": "#d6cfc7" }
+      ],
+      "sizes": ["Standard"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Closed-back planar wireless headphones machined from anodized aluminum and lambskin memory cushions. Engineered for 42-hour studio sessions with hybrid active noise cancellation and lossless USB-C DAC mode.",
+    "specs": [
+      "40mm beryllium-coated dynamic drivers",
+      "Up to 42h battery with ANC active",
+      "USB-C lossless audio & multipoint BT 5.3",
+      "CNC aluminum yokes, 268g weight"
+    ]
+  },
+  {
+    "id": "stk-002",
+    "slug": "monolith-75-mechanical-keyboard",
+    "title": "Monolith 75% Mechanical Keyboard",
+    "price": 245.00,
+    "originalPrice": null,
+    "category": "Workspace",
+    "rating": 4.8,
+    "reviewCount": 168,
+    "stock": 9,
+    "featured": true,
+    "isNew": true,
+    "tags": ["keyboard", "mechanical", "gasket", "qmk", "via", "aluminum"],
+    "variants": {
+      "colors": [
+        { "name": "Graphite Anodized", "hex": "#27272a" },
+        { "name": "Raw Silver", "hex": "#d4d4d8" }
+      ],
+      "sizes": ["Tactile Switch", "Linear Switch"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1595044426077-d36d9236d54a?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1589578228447-e1a4e481c6c8?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1626958390943-a70309376444?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "A solid 6063 CNC aluminum 75% mechanical keyboard featuring a leaf-spring gasket mount, hot-swappable PCB, PBT dye-sub keycaps, and QMK/VIA firmware out of the box.",
+    "specs": [
+      "6063 CNC aluminum chassis (1.8 kg)",
+      "Hot-swappable south-facing 5-pin PCB",
+      "Tri-mode wireless + braided USB-C",
+      "Full QMK / VIA keymap support"
+    ]
+  },
+  {
+    "id": "stk-003",
+    "slug": "vector-ballistic-pack-24l",
+    "title": "Vector Ballistic Daypack 24L",
+    "price": 189.00,
+    "originalPrice": 215.00,
+    "category": "Carry",
+    "rating": 4.9,
+    "reviewCount": 142,
+    "stock": 18,
+    "featured": true,
+    "isNew": false,
+    "tags": ["backpack", "cordura", "laptop", "travel", "waterproof"],
+    "variants": {
+      "colors": [
+        { "name": "Stealth Black", "hex": "#111113" },
+        { "name": "Olive Slate", "hex": "#4b5548" }
+      ],
+      "sizes": ["24L", "30L"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1622560480654-d96214fdc887?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Built from 1680D ballistic Cordura nylon with AquaGuard YKK zippers and a suspended 16-inch laptop vault. Structured clamshell opening keeps cables, notebooks, and camera bodies organized in transit.",
+    "specs": [
+      "1680D ballistic nylon with DWR coating",
+      "Suspended 16\" MacBook Pro compartment",
+      "YKK AquaGuard weather-sealed zippers",
+      "Pass-through luggage handle sleeve"
+    ]
+  },
+  {
+    "id": "stk-004",
+    "slug": "solis-architect-task-lamp",
+    "title": "Solis Architect Task Lamp",
+    "price": 165.00,
+    "originalPrice": null,
+    "category": "Objects",
+    "rating": 4.7,
+    "reviewCount": 89,
+    "stock": 7,
+    "featured": true,
+    "isNew": true,
+    "tags": ["lamp", "lighting", "desk", "cri", "aluminum"],
+    "variants": {
+      "colors": [
+        { "name": "Anodized Black", "hex": "#18181b" },
+        { "name": "Brushed Brass", "hex": "#b48a46" }
+      ],
+      "sizes": ["Desk Base", "Edge Clamp"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1519219788971-8d9797e0928e?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1621177555452-bedbe4c28879?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Precision-balanced dual-arm LED task lamp with CRI 97+ optical diffusion. Features a knurled rotary dimmer to sweep seamlessly from 2700K evening warmth to 5600K daylight focus.",
+    "specs": [
+      "CRI 97+ glare-free asymmetric optics",
+      "Stepless 2700K–5600K color temperature",
+      "Machined brass rotary touch dimmer",
+      "Weighted cast-iron base (2.1 kg)"
+    ]
+  },
+  {
+    "id": "stk-005",
+    "slug": "resonance-field-speaker",
+    "title": "Resonance Field Wireless Speaker",
+    "price": 279.00,
+    "originalPrice": 310.00,
+    "category": "Audio",
+    "rating": 4.8,
+    "reviewCount": 119,
+    "stock": 11,
+    "featured": true,
+    "isNew": false,
+    "tags": ["speaker", "wireless", "airplay", "hifi", "audio"],
+    "variants": {
+      "colors": [
+        { "name": "Charcoal Knit", "hex": "#27272a" },
+        { "name": "Stone Linen", "hex": "#a8a29e" }
+      ],
+      "sizes": ["Single Unit", "Stereo Pair"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1589256469067-ea99122bbdc4?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Compact acoustic sculpture wrapped in acoustic wool weave. Dual opposing woofers and a silk-dome tweeter deliver room-filling stereo separation with zero cabinet resonance.",
+    "specs": [
+      "60W Class-D bi-amplified architecture",
+      "Wi-Fi AirPlay 2 & Bluetooth 5.3",
+      "18-hour portable battery runtime",
+      "IPX4 splash-resistant acoustic fabric"
+    ]
+  },
+  {
+    "id": "stk-006",
+    "slug": "datum-precision-mouse",
+    "title": "Datum Magnesium Wireless Mouse",
+    "price": 128.00,
+    "originalPrice": null,
+    "category": "Workspace",
+    "rating": 4.8,
+    "reviewCount": 95,
+    "stock": 22,
+    "featured": true,
+    "isNew": false,
+    "tags": ["mouse", "wireless", "ergonomic", "magnesium", "sensor"],
+    "variants": {
+      "colors": [
+        { "name": "Matte Carbon", "hex": "#18181b" },
+        { "name": "Chalk White", "hex": "#e4e4e7" }
+      ],
+      "sizes": ["Right-Handed"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Sculpted 54-gram magnesium alloy mouse paired with optical micro-switches and an electromagnetic free-spin scroll wheel. Tracks cleanly on glass, wood, and felt surfaces.",
+    "specs": [
+      "PAW3950 optical sensor up to 26,000 DPI",
+      "54g ultra-light magnesium shell",
+      "4000Hz polling dongle included",
+      "80h USB-C fast-charge battery"
+    ]
+  },
+  {
+    "id": "stk-007",
+    "slug": "apex-unibody-laptop-riser",
+    "title": "Apex Unibody Laptop Riser",
+    "price": 88.00,
+    "originalPrice": 105.00,
+    "category": "Workspace",
+    "rating": 4.9,
+    "reviewCount": 203,
+    "stock": 30,
+    "featured": false,
+    "isNew": false,
+    "tags": ["stand", "laptop", "aluminum", "ergonomic", "desk"],
+    "variants": {
+      "colors": [
+        { "name": "Space Gray", "hex": "#3f3f46" },
+        { "name": "Silver Bead-Blast", "hex": "#d4d4d8" }
+      ],
+      "sizes": ["13\"–16\" Laptops"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1623251606108-512c7c4a3507?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1629317480826-910f729d1709?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Bent from a single 4mm sheet of bead-blasted aluminum with integrated silicone contact pads and rear cable routing. Elevates screens 145mm to align with natural eye level.",
+    "specs": [
+      "4mm solid aircraft-grade aluminum",
+      "145mm ergonomic display elevation",
+      "Pass-through rear cable channel",
+      "Supports laptops up to 8 kg"
+    ]
+  },
+  {
+    "id": "stk-008",
+    "slug": "pulse-studio-earbuds-pro",
+    "title": "Pulse Studio In-Ear Monitors",
+    "price": 175.00,
+    "originalPrice": null,
+    "category": "Audio",
+    "rating": 4.6,
+    "reviewCount": 78,
+    "stock": 16,
+    "featured": false,
+    "isNew": true,
+    "tags": ["earbuds", "tws", "wireless", "audio", "anc"],
+    "variants": {
+      "colors": [
+        { "name": "Obsidian", "hex": "#09090b" },
+        { "name": "Titanium", "hex": "#71717a" }
+      ],
+      "sizes": ["S / M / L Tips Included"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1606841837239-c5a1a4a07af7?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "True wireless monitors tuned to a neutral reference curve with dual-driver balanced armature clarity and a pocketable CNC charging vault.",
+    "specs": [
+      "Hybrid 10mm dynamic + balanced armature",
+      "Adaptive transparency & -42dB ANC",
+      "Qi wireless + USB-C charging case",
+      "30h total combined playback"
+    ]
+  },
+  {
+    "id": "stk-009",
+    "slug": "nomad-leather-tech-folio",
+    "title": "Nomad Full-Grain Tech Folio",
+    "price": 135.00,
+    "originalPrice": null,
+    "category": "Carry",
+    "rating": 4.8,
+    "reviewCount": 64,
+    "stock": 12,
+    "featured": false,
+    "isNew": false,
+    "tags": ["leather", "folio", "sleeve", "organizer", "carry"],
+    "variants": {
+      "colors": [
+        { "name": "Espresso Leather", "hex": "#3f2a1d" },
+        { "name": "Coal Black", "hex": "#18181b" }
+      ],
+      "sizes": ["14\" Sleeve", "16\" Sleeve"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1613482184972-f9c1022d0928?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Vegetable-tanned Italian leather folio lined with soft merino wool felt. Houses your laptop, passport, SSDs, and braided cables without adding bulk.",
+    "specs": [
+      "Full-grain vegetable-tanned leather",
+      "German merino wool interior lining",
+      "4 elastic cable & SSD loops",
+      "Hidden magnetic closure"
+    ]
+  },
+  {
+    "id": "stk-010",
+    "slug": "kiln-matte-stoneware-mug",
+    "title": "Kiln Matte Stoneware Vessel",
+    "price": 38.00,
+    "originalPrice": null,
+    "category": "Objects",
+    "rating": 4.9,
+    "reviewCount": 312,
+    "stock": 45,
+    "featured": false,
+    "isNew": false,
+    "tags": ["ceramic", "mug", "stoneware", "coffee", "desk"],
+    "variants": {
+      "colors": [
+        { "name": "Basalt Black", "hex": "#1c1917" },
+        { "name": "Raw Clay", "hex": "#a8a29e" },
+        { "name": "Bone White", "hex": "#e7e5e4" }
+      ],
+      "sizes": ["10 oz", "14 oz"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1616241673111-508b4662c707?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1590422749897-47036da0b0ff?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Wheel-thrown high-fire stoneware with an unglazed tactile foot and satin interior glaze. Thick walls retain espresso and pour-over temperature longer at your desk.",
+    "specs": [
+      "High-fire vitrified stoneware clay",
+      "Lead-free satin interior glaze",
+      "Dishwasher & microwave safe",
+      "Stackable geometric profile"
+    ]
+  },
+  {
+    "id": "stk-011",
+    "slug": "chronos-field-timepiece",
+    "title": "Chronos Automatic Field Watch",
+    "price": 395.00,
+    "originalPrice": 440.00,
+    "category": "Objects",
+    "rating": 4.9,
+    "reviewCount": 57,
+    "stock": 5,
+    "featured": true,
+    "isNew": true,
+    "tags": ["watch", "automatic", "titanium", "sapphire", "minimalist"],
+    "variants": {
+      "colors": [
+        { "name": "DLC Black / FKM", "hex": "#18181b" },
+        { "name": "Brushed Steel / Leather", "hex": "#71717a" }
+      ],
+      "sizes": ["38mm", "40mm"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1533139502658-0198f920d8e8?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Grade-5 titanium field watch powered by a regulated Japanese automatic movement beneath a double-domed sapphire crystal with Swiss Super-LumiNova indices.",
+    "specs": [
+      "Miyota 9039 high-beat automatic movement",
+      "Double-domed AR-coated sapphire crystal",
+      "100m water resistance, screw-down crown",
+      "Quick-release FKM rubber strap"
+    ]
+  },
+  {
+    "id": "stk-012",
+    "slug": "cadence-condenser-mic",
+    "title": "Cadence USB-C Broadcast Mic",
+    "price": 198.00,
+    "originalPrice": null,
+    "category": "Audio",
+    "rating": 4.8,
+    "reviewCount": 84,
+    "stock": 13,
+    "featured": false,
+    "isNew": false,
+    "tags": ["microphone", "podcast", "usb-c", "studio", "recording"],
+    "variants": {
+      "colors": [
+        { "name": "Studio Black", "hex": "#18181b" }
+      ],
+      "sizes": ["Mic + Desk Stand"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1485579149621-3123dd979885?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Cardioid dynamic broadcast microphone with an internal pop filter, zero-latency headphone monitor jack, and hardware gain/mute ring for crisp voice capture.",
+    "specs": [
+      "24-bit / 96kHz internal USB-C preamp",
+      "Cardioid dynamic capsule rejects room noise",
+      "Capacitive tap-to-mute LED halo",
+      "Standard 5/8\" & 3/8\" boom mount threads"
+    ]
+  },
+  {
+    "id": "stk-013",
+    "slug": "grid-hardcover-dot-notebook",
+    "title": "Grid Lay-Flat Dot Notebook",
+    "price": 29.00,
+    "originalPrice": null,
+    "category": "Workspace",
+    "rating": 4.8,
+    "reviewCount": 191,
+    "stock": 60,
+    "featured": false,
+    "isNew": false,
+    "tags": ["notebook", "stationery", "paper", "sketch", "grid"],
+    "variants": {
+      "colors": [
+        { "name": "Charcoal Linen", "hex": "#27272a" },
+        { "name": "Ash Gray", "hex": "#71717a" }
+      ],
+      "sizes": ["A5 (192 Pages)", "B5 (192 Pages)"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1483546416237-76fd26bbcdd1?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1501618669935-18b6ecb13d6d?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Smyth-sewn linen-bound notebook with 120gsm fountain-pen-friendly Japanese paper that opens completely flat at 180 degrees for wireframes and daily notes.",
+    "specs": [
+      "120gsm archival acid-free ivory paper",
+      "5mm subtle micro-dot grid",
+      "180-degree Smyth-sewn lay-flat binding",
+      "Dual grosgrain ribbon bookmarks"
+    ]
+  },
+  {
+    "id": "stk-014",
+    "slug": "prism-35mm-camera-sling",
+    "title": "Prism Weatherproof Gear Sling 7L",
+    "price": 119.00,
+    "originalPrice": 139.00,
+    "category": "Carry",
+    "rating": 4.7,
+    "reviewCount": 103,
+    "stock": 4,
+    "featured": false,
+    "isNew": false,
+    "tags": ["sling", "bag", "camera", "everyday carry", "waterproof"],
+    "variants": {
+      "colors": [
+        { "name": "Ripstop Black", "hex": "#18181b" },
+        { "name": "Deep Navy", "hex": "#1e293b" }
+      ],
+      "sizes": ["7L"]
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1547949003-9792a18a2601?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1622260614153-03223fb72052?auto=format&fit=crop&w=900&q=80"
+    ],
+    "description": "Compact 7-liter crossbody sling crafted from X-Pac VX21 sailcloth with magnetic Fidlock V-buckle and modular origami dividers for mirrorless kits or tablets.",
+    "specs": [
+      "X-Pac VX21 waterproof laminated shell",
+      "Fidlock magnetic quick-release buckle",
+      "Fits iPad Mini + compact camera",
+      "3 removable padded dividers"
+    ]
+  }
+]
