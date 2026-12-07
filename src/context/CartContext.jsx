@@ -1,32 +1,56 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react'
+import { useAuth } from '../hooks/useAuth'
 import { CartContext } from '../hooks/useCart'
-import { ORDER_STAGES, createOrderRecord } from '../services/orderService'
-import { buildVariantKey } from '../utils/format'
+import { cartApi, couponsApi } from '../services/ecommerceApi'
 
-const CART_STORAGE_KEY = 'stackify_cart_v1'
 const WISHLIST_STORAGE_KEY = 'stackify_wishlist_v1'
-const ORDERS_STORAGE_KEY = 'stackify_orders_v1'
 const FREE_SHIPPING_THRESHOLD = 150
-const FLAT_SHIPPING_RATE = 12
-const TAX_RATE = 0.08
 
-function readStoredJson(key, fallback) {
-  if (typeof window === 'undefined') return fallback
+function readStoredWishlist() {
+  if (typeof window === 'undefined') return []
   try {
-    const raw = window.localStorage.getItem(key)
-    if (!raw) return fallback
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : fallback
+    const raw = window.localStorage.getItem(WISHLIST_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
   } catch {
-    return fallback
+    return []
+  }
+}
+
+function normalizeCartPayload(data) {
+  const rawItems = Array.isArray(data?.items) ? data.items : []
+  const items = rawItems.map((entry) => {
+    const p = entry.product || {}
+    return {
+      key: entry._id || p._id,
+      productId: p._id,
+      slug: p._id,
+      title: p.name || 'Product',
+      price: Number(p.price) || 0,
+      image: p.mainImage?.url || '',
+      category: typeof p.category === 'object' ? p.category?.name : 'Catalog',
+      quantity: Number(entry.quantity) || 1,
+      maxStock: Number(p.stock) || 99,
+    }
+  })
+
+  return {
+    items,
+    cartTotal: Number(data?.cartTotal) || 0,
+    discountedTotal: Number(data?.discountedTotal ?? data?.cartTotal) || 0,
+    appliedCoupon: data?.coupon || null,
   }
 }
 
 function initState() {
   return {
-    items: readStoredJson(CART_STORAGE_KEY, []),
-    wishlist: readStoredJson(WISHLIST_STORAGE_KEY, []),
-    orders: readStoredJson(ORDERS_STORAGE_KEY, []),
+    items: [],
+    cartTotal: 0,
+    discountedTotal: 0,
+    appliedCoupon: null,
+    availableCoupons: [],
+    cartLoading: false,
+    wishlist: readStoredWishlist(),
     isCartOpen: false,
     isWishlistOpen: false,
     toasts: [],
@@ -35,144 +59,32 @@ function initState() {
 
 function cartReducer(state, action) {
   switch (action.type) {
-    case 'ADD_ITEM': {
-      const { product, variant, quantity = 1 } = action.payload
-      const key = buildVariantKey(product.id, variant)
-      const existing = state.items.find((item) => item.key === key)
-      const maxStock = product.stock || 99
+    case 'SET_CART_LOADING':
+      return { ...state, cartLoading: action.payload }
 
-      if (existing) {
-        const nextQty = Math.min(existing.quantity + quantity, maxStock)
-        return {
-          ...state,
-          items: state.items.map((item) =>
-            item.key === key ? { ...item, quantity: nextQty, maxStock } : item,
-          ),
-        }
-      }
-
-      const newItem = {
-        key,
-        productId: product.id,
-        slug: product.slug,
-        title: product.title,
-        price: product.price,
-        image: product.images?.[0] || '',
-        category: product.category,
-        variant: {
-          color: variant?.color || product.variants?.colors?.[0]?.name || 'Obsidian',
-          size: variant?.size || product.variants?.sizes?.[0] || 'Standard',
-        },
-        quantity: Math.min(Math.max(1, quantity), maxStock),
-        maxStock,
-      }
-
+    case 'HYDRATE_CART':
       return {
         ...state,
-        items: [...state.items, newItem],
-      }
-    }
-
-    case 'REORDER_ITEMS': {
-      const orderItems = action.payload
-      let nextItems = [...state.items]
-
-      for (const orderItem of orderItems) {
-        const existingIndex = nextItems.findIndex((item) => item.key === orderItem.key)
-        const maxStock = orderItem.maxStock || 99
-        if (existingIndex >= 0) {
-          const existing = nextItems[existingIndex]
-          nextItems[existingIndex] = {
-            ...existing,
-            quantity: Math.min(existing.quantity + orderItem.quantity, maxStock),
-          }
-        } else {
-          nextItems.push({ ...orderItem })
-        }
+        items: action.payload.items,
+        cartTotal: action.payload.cartTotal,
+        discountedTotal: action.payload.discountedTotal,
+        appliedCoupon: action.payload.appliedCoupon,
+        cartLoading: false,
       }
 
-      return {
-        ...state,
-        items: nextItems,
-      }
-    }
+    case 'SET_AVAILABLE_COUPONS':
+      return { ...state, availableCoupons: action.payload }
 
-    case 'REMOVE_ITEM':
-      return {
-        ...state,
-        items: state.items.filter((item) => item.key !== action.payload),
-      }
-
-    case 'UPDATE_QUANTITY': {
-      const { key, quantity } = action.payload
-      if (quantity <= 0) {
-        return {
-          ...state,
-          items: state.items.filter((item) => item.key !== key),
-        }
-      }
-
-      return {
-        ...state,
-        items: state.items.map((item) =>
-          item.key === key
-            ? { ...item, quantity: Math.min(quantity, item.maxStock || 99) }
-            : item,
-        ),
-      }
-    }
-
-    case 'CLEAR_CART':
+    case 'RESET_REMOTE_CART':
       return {
         ...state,
         items: [],
+        cartTotal: 0,
+        discountedTotal: 0,
+        appliedCoupon: null,
+        availableCoupons: [],
+        cartLoading: false,
       }
-
-    case 'PLACE_ORDER': {
-      const record = action.payload
-      return {
-        ...state,
-        items: [],
-        orders: [record, ...state.orders],
-      }
-    }
-
-    case 'ADVANCE_ORDER_STATUS': {
-      const { orderId, timestamp } = action.payload
-      return {
-        ...state,
-        orders: state.orders.map((order) => {
-          if (order.id !== orderId) return order
-          const maxIndex = ORDER_STAGES.length - 1
-          const nextIndex = Math.min((order.statusIndex || 0) + 1, maxIndex)
-          const timestamps = [...(order.stageTimestamps || [])]
-          while (timestamps.length < ORDER_STAGES.length) timestamps.push(null)
-          if (!timestamps[nextIndex]) {
-            timestamps[nextIndex] = timestamp
-          }
-          return {
-            ...order,
-            statusIndex: nextIndex,
-            stageTimestamps: timestamps,
-          }
-        }),
-      }
-    }
-
-    case 'RESET_ORDER_STATUS': {
-      const orderId = action.payload
-      return {
-        ...state,
-        orders: state.orders.map((order) => {
-          if (order.id !== orderId) return order
-          return {
-            ...order,
-            statusIndex: 0,
-            stageTimestamps: [order.createdAt, null, null, null, null],
-          }
-        }),
-      }
-    }
 
     case 'TOGGLE_WISHLIST': {
       const productId = action.payload
@@ -217,15 +129,8 @@ function cartReducer(state, action) {
 }
 
 export function CartProvider({ children }) {
+  const { isAuthenticated, openAuthModal } = useAuth()
   const [state, dispatch] = useReducer(cartReducer, undefined, initState)
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.items))
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [state.items])
 
   useEffect(() => {
     try {
@@ -235,99 +140,143 @@ export function CartProvider({ children }) {
     }
   }, [state.wishlist])
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(state.orders))
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [state.orders])
-
   const dismissToast = useCallback((id) => {
     dispatch({ type: 'DISMISS_TOAST', payload: id })
   }, [])
 
-  const showToast = useCallback(
-    (message, tone = 'default') => {
-      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-      dispatch({ type: 'ADD_TOAST', payload: { id, message, tone } })
-      window.setTimeout(() => {
-        dispatch({ type: 'DISMISS_TOAST', payload: id })
-      }, 3200)
-    },
-    [],
-  )
+  const showToast = useCallback((message, tone = 'default') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    dispatch({ type: 'ADD_TOAST', payload: { id, message, tone } })
+    window.setTimeout(() => {
+      dispatch({ type: 'DISMISS_TOAST', payload: id })
+    }, 3200)
+  }, [])
+
+  const refreshCart = useCallback(async () => {
+    if (!isAuthenticated) {
+      dispatch({ type: 'RESET_REMOTE_CART' })
+      return
+    }
+    dispatch({ type: 'SET_CART_LOADING', payload: true })
+    try {
+      const [cartRes, couponsRes] = await Promise.all([
+        cartApi.getCart(),
+        couponsApi.getCustomerAvailable({ page: 1, limit: 20 }).catch(() => null),
+      ])
+      dispatch({
+        type: 'HYDRATE_CART',
+        payload: normalizeCartPayload(cartRes?.data),
+      })
+      if (couponsRes?.data?.coupons) {
+        dispatch({ type: 'SET_AVAILABLE_COUPONS', payload: couponsRes.data.coupons })
+      }
+    } catch {
+      dispatch({ type: 'SET_CART_LOADING', payload: false })
+    }
+  }, [isAuthenticated])
+
+  useEffect(() => {
+    refreshCart()
+  }, [refreshCart])
 
   const addItem = useCallback(
-    (product, variant, quantity = 1, options = { openDrawer: true }) => {
+    async (product, quantity = 1, options = { openDrawer: true }) => {
       if (!product || product.stock <= 0) {
         showToast('This item is currently out of stock.', 'error')
         return
       }
-      dispatch({ type: 'ADD_ITEM', payload: { product, variant, quantity } })
-      if (options.openDrawer) {
-        dispatch({ type: 'SET_CART_OPEN', payload: true })
-      } else {
-        showToast(`Added ${product.title} to your bag`, 'success')
+      if (!isAuthenticated) {
+        showToast('Sign in to add items to your FreeAPI cart', 'default')
+        openAuthModal()
+        return
+      }
+
+      const existing = state.items.find((item) => item.productId === product.id)
+      const nextQty = Math.min((existing?.quantity || 0) + quantity, product.stock || 99)
+
+      try {
+        const res = await cartApi.addOrUpdateItem(product.id, nextQty)
+        dispatch({ type: 'HYDRATE_CART', payload: normalizeCartPayload(res?.data) })
+        if (options.openDrawer) {
+          dispatch({ type: 'SET_CART_OPEN', payload: true })
+        } else {
+          showToast(`Added ${product.title} to your FreeAPI cart`, 'success')
+        }
+      } catch (err) {
+        showToast(err?.message || 'Failed to add item to cart', 'error')
       }
     },
-    [showToast],
+    [isAuthenticated, openAuthModal, state.items, showToast],
   )
 
-  const reorderItems = useCallback(
-    (orderItems) => {
-      if (!orderItems?.length) return
-      dispatch({ type: 'REORDER_ITEMS', payload: orderItems })
-      dispatch({ type: 'SET_CART_OPEN', payload: true })
-      showToast('Added order items back to your bag', 'success')
+  const updateQuantity = useCallback(
+    async (productId, quantity) => {
+      if (!isAuthenticated) return
+      try {
+        const res =
+          quantity <= 0
+            ? await cartApi.removeItem(productId)
+            : await cartApi.addOrUpdateItem(productId, quantity)
+        dispatch({ type: 'HYDRATE_CART', payload: normalizeCartPayload(res?.data) })
+      } catch (err) {
+        showToast(err?.message || 'Failed to update cart quantity', 'error')
+      }
     },
-    [showToast],
+    [isAuthenticated, showToast],
   )
 
   const removeItem = useCallback(
-    (key) => {
-      dispatch({ type: 'REMOVE_ITEM', payload: key })
-      showToast('Removed item from bag')
+    async (productId) => {
+      if (!isAuthenticated) return
+      try {
+        const res = await cartApi.removeItem(productId)
+        dispatch({ type: 'HYDRATE_CART', payload: normalizeCartPayload(res?.data) })
+        showToast('Removed item from cart')
+      } catch (err) {
+        showToast(err?.message || 'Failed to remove item', 'error')
+      }
     },
-    [showToast],
+    [isAuthenticated, showToast],
   )
 
-  const updateQuantity = useCallback((key, quantity) => {
-    dispatch({ type: 'UPDATE_QUANTITY', payload: { key, quantity } })
-  }, [])
+  const clearCart = useCallback(async () => {
+    if (!isAuthenticated) return
+    try {
+      const res = await cartApi.clearCart()
+      dispatch({ type: 'HYDRATE_CART', payload: normalizeCartPayload(res?.data) })
+      showToast('Cleared cart')
+    } catch (err) {
+      showToast(err?.message || 'Failed to clear cart', 'error')
+    }
+  }, [isAuthenticated, showToast])
 
-  const clearCart = useCallback(() => {
-    dispatch({ type: 'CLEAR_CART' })
-  }, [])
+  const applyCoupon = useCallback(
+    async (rawCode) => {
+      if (!isAuthenticated) {
+        openAuthModal()
+        throw new Error('Sign in to apply a FreeAPI coupon.')
+      }
+      const code = (rawCode || '').trim()
+      if (!code) throw new Error('Enter a coupon code.')
 
-  const placeOrder = useCallback(
-    (snapshot) => {
-      const record = createOrderRecord(snapshot)
-      dispatch({ type: 'PLACE_ORDER', payload: record })
-      showToast(`Order ${record.orderNumber} confirmed`, 'success')
-      return record
+      const res = await couponsApi.apply(code)
+      dispatch({ type: 'HYDRATE_CART', payload: normalizeCartPayload(res?.data) })
+      showToast(`Applied coupon ${code}`, 'success')
+      return res?.data
     },
-    [showToast],
+    [isAuthenticated, openAuthModal, showToast],
   )
 
-  const advanceOrderStatus = useCallback(
-    (orderId) => {
-      dispatch({
-        type: 'ADVANCE_ORDER_STATUS',
-        payload: { orderId, timestamp: new Date().toISOString() },
-      })
-      showToast('Shipment tracking stage updated', 'success')
-    },
-    [showToast],
-  )
-
-  const resetOrderStatus = useCallback(
-    (orderId) => {
-      dispatch({ type: 'RESET_ORDER_STATUS', payload: orderId })
-      showToast('Tracking timeline reset to Confirmed')
-    },
-    [showToast],
-  )
+  const removeCoupon = useCallback(async () => {
+    if (!isAuthenticated || !state.appliedCoupon?.couponCode) return
+    try {
+      const res = await couponsApi.removeApplied(state.appliedCoupon.couponCode)
+      dispatch({ type: 'HYDRATE_CART', payload: normalizeCartPayload(res?.data) })
+      showToast('Coupon removed')
+    } catch (err) {
+      showToast(err?.message || 'Failed to remove coupon', 'error')
+    }
+  }, [isAuthenticated, state.appliedCoupon, showToast])
 
   const toggleWishlist = useCallback(
     (product) => {
@@ -353,43 +302,42 @@ export function CartProvider({ children }) {
 
   const summary = useMemo(() => {
     const itemCount = state.items.reduce((sum, item) => sum + item.quantity, 0)
-    const subtotal = Number(
-      state.items.reduce((sum, item) => sum + item.price * item.quantity, 0).toFixed(2),
+    const subtotal = state.cartTotal
+    const total = state.discountedTotal
+    const discount = Math.max(0, Number((subtotal - total).toFixed(2)))
+    const amountToFreeShipping = Math.max(
+      0,
+      Number((FREE_SHIPPING_THRESHOLD - subtotal).toFixed(2)),
     )
-    const shipping =
-      subtotal === 0 ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_RATE
-    const tax = Number((subtotal * TAX_RATE).toFixed(2))
-    const total = Number((subtotal + shipping + tax).toFixed(2))
-    const amountToFreeShipping = Math.max(0, Number((FREE_SHIPPING_THRESHOLD - subtotal).toFixed(2)))
 
     return {
       itemCount,
       subtotal,
-      shipping,
-      tax,
+      discount,
       total,
       freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
       amountToFreeShipping,
     }
-  }, [state.items])
+  }, [state.items, state.cartTotal, state.discountedTotal])
 
   const value = useMemo(
     () => ({
       items: state.items,
       wishlist: state.wishlist,
-      orders: state.orders,
+      appliedCoupon: state.appliedCoupon,
+      availableCoupons: state.availableCoupons,
+      cartLoading: state.cartLoading,
       isCartOpen: state.isCartOpen,
       isWishlistOpen: state.isWishlistOpen,
       toasts: state.toasts,
       ...summary,
       addItem,
-      reorderItems,
       removeItem,
       updateQuantity,
       clearCart,
-      placeOrder,
-      advanceOrderStatus,
-      resetOrderStatus,
+      refreshCart,
+      applyCoupon,
+      removeCoupon,
       toggleWishlist,
       openCart,
       closeCart,
@@ -401,19 +349,20 @@ export function CartProvider({ children }) {
     [
       state.items,
       state.wishlist,
-      state.orders,
+      state.appliedCoupon,
+      state.availableCoupons,
+      state.cartLoading,
       state.isCartOpen,
       state.isWishlistOpen,
       state.toasts,
       summary,
       addItem,
-      reorderItems,
       removeItem,
       updateQuantity,
       clearCart,
-      placeOrder,
-      advanceOrderStatus,
-      resetOrderStatus,
+      refreshCart,
+      applyCoupon,
+      removeCoupon,
       toggleWishlist,
       openCart,
       closeCart,

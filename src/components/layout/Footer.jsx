@@ -46,23 +46,13 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/shop?category=audio" className="hover:text-ink-primary">
-                    Studio Audio
+                  <Link to="/shop?sort=newest" className="hover:text-ink-primary">
+                    Newest Arrivals
                   </Link>
                 </li>
                 <li>
-                  <Link to="/shop?category=workspace" className="hover:text-ink-primary">
-                    Workspace
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/shop?category=carry" className="hover:text-ink-primary">
-                    Everyday Carry
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/shop?category=objects" className="hover:text-ink-primary">
-                    Desk Objects
+                  <Link to="/shop?sort=price-asc" className="hover:text-ink-primary">
+                    Price: Low to High
                   </Link>
                 </li>
               </ul>
@@ -74,18 +64,13 @@ export function Footer() {
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-ink-secondary">
                 <li>
-                  <Link to="/shop?sort=rating" className="hover:text-ink-primary">
-                    Top Rated
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/shop?sort=newest" className="hover:text-ink-primary">
-                    New Releases
-                  </Link>
-                </li>
-                <li>
                   <Link to="/orders" className="hover:text-ink-primary">
                     Order History &amp; Tracker
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/admin" className="hover:text-ink-primary">
+                    Admin Studio &amp; API Hub
                   </Link>
                 </li>
                 <li>

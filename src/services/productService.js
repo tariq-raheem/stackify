@@ -1,71 +1,107 @@
-import catalog from '../data/products.json'
-
-const SIMULATED_LATENCY_MS = 160
-
-function delay(ms = SIMULATED_LATENCY_MS) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
+import { categoriesApi, productsApi } from './ecommerceApi.js'
 
 const CATEGORY_DESCRIPTIONS = {
-  Audio: 'Reference-grade acoustics and wireless studio monitors.',
-  Workspace: 'Precision aluminum hardware and tactile input tools.',
-  Carry: 'Weatherproof packs and modular sleeves built for transit.',
-  Objects: 'Architectural lighting, desk vessels, and daily essentials.',
+  default: 'Live catalog category synced from FreeAPI.',
+}
+
+export function normalizeFreeApiProduct(raw, categoryMap = {}) {
+  const categoryId = typeof raw.category === 'object' ? raw.category?._id : raw.category
+  const categoryName =
+    typeof raw.category === 'object'
+      ? raw.category?.name || 'Uncategorized'
+      : categoryMap[categoryId] || 'Catalog'
+
+  const images = [
+    raw.mainImage?.url,
+    ...(Array.isArray(raw.subImages) ? raw.subImages.map((img) => img?.url) : []),
+  ].filter(Boolean)
+
+  return {
+    id: raw._id,
+    _id: raw._id,
+    slug: raw._id,
+    title: raw.name || 'Untitled Product',
+    price: Number(raw.price) || 0,
+    originalPrice: null,
+    category: categoryName,
+    categoryId: categoryId || '',
+    rating: 4.8,
+    reviewCount: 24,
+    stock: Number(raw.stock) || 0,
+    featured: true,
+    isNew: true,
+    mainImage: raw.mainImage || null,
+    subImages: Array.isArray(raw.subImages) ? raw.subImages : [],
+    images,
+    description: raw.description || '',
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    specs: [
+      `Product ID: ${raw._id}`,
+      `Category: ${categoryName}`,
+      `Stock: ${raw.stock ?? 0} units`,
+    ],
+  }
+}
+
+export async function getCategories({ page = 1, limit = 50 } = {}) {
+  const res = await categoriesApi.getAll({ page, limit })
+  const rawCategories = res?.data?.categories || []
+
+  return {
+    categories: rawCategories.map((cat) => ({
+      id: cat._id,
+      _id: cat._id,
+      name: cat.name,
+      slug: cat._id,
+      description: CATEGORY_DESCRIPTIONS.default,
+    })),
+    totalCategories: res?.data?.totalCategories ?? rawCategories.length,
+  }
 }
 
 export async function getProducts(filters = {}) {
-  await delay()
-
   const {
-    category = 'all',
+    page = 1,
+    limit = 12,
+    categoryId = 'all',
     query = '',
     minPrice = 0,
     maxPrice = Infinity,
     sort = 'featured',
-    featuredOnly = false,
   } = filters
 
-  const normalizedQuery = query.trim().toLowerCase()
-  const normalizedCategory = category.trim().toLowerCase()
+  const useCategoryEndpoint = categoryId && categoryId !== 'all'
 
-  const prices = catalog.map((item) => item.price)
-  const priceBounds = {
-    min: Math.min(...prices),
-    max: Math.max(...prices),
+  const [prodRes, catResult] = await Promise.all([
+    useCategoryEndpoint
+      ? productsApi.getByCategory(categoryId, { page, limit })
+      : productsApi.getAll({ page, limit }),
+    getCategories({ page: 1, limit: 100 }).catch(() => ({ categories: [], totalCategories: 0 })),
+  ])
+
+  const categoryMap = Object.fromEntries(
+    catResult.categories.map((cat) => [cat._id, cat.name]),
+  )
+
+  const data = prodRes?.data || {}
+  const rawProducts = data.products || []
+  let results = rawProducts.map((item) => normalizeFreeApiProduct(item, categoryMap))
+
+  const normalizedQuery = query.trim().toLowerCase()
+  if (normalizedQuery) {
+    results = results.filter((product) =>
+      `${product.title} ${product.category} ${product.description}`
+        .toLowerCase()
+        .includes(normalizedQuery),
+    )
   }
 
-  let results = catalog.filter((product) => {
-    if (featuredOnly && !product.featured) return false
-
-    if (
-      normalizedCategory &&
-      normalizedCategory !== 'all' &&
-      product.category.toLowerCase() !== normalizedCategory
-    ) {
-      return false
-    }
-
-    if (product.price < minPrice || product.price > maxPrice) {
-      return false
-    }
-
-    if (normalizedQuery) {
-      const searchable = [
-        product.title,
-        product.category,
-        product.description,
-        ...(product.tags || []),
-      ]
-        .join(' ')
-        .toLowerCase()
-
-      if (!searchable.includes(normalizedQuery)) {
-        return false
-      }
-    }
-
-    return true
-  })
+  if (minPrice > 0 || maxPrice < Infinity) {
+    results = results.filter(
+      (product) => product.price >= minPrice && product.price <= maxPrice,
+    )
+  }
 
   switch (sort) {
     case 'price-asc':
@@ -74,57 +110,49 @@ export async function getProducts(filters = {}) {
     case 'price-desc':
       results = [...results].sort((a, b) => b.price - a.price)
       break
-    case 'rating':
-      results = [...results].sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount)
-      break
     case 'newest':
-      results = [...results].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0))
-      break
-    case 'featured':
-    default:
       results = [...results].sort(
-        (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.rating - a.rating,
+        (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
       )
+      break
+    default:
       break
   }
 
   return {
     products: results,
-    total: results.length,
-    priceBounds,
+    total: data.totalProducts ?? results.length,
+    categoryInfo: data.category || null,
+    categories: catResult.categories,
+    pagination: {
+      page: data.page ?? page,
+      limit: data.limit ?? limit,
+      totalPages: data.totalPages ?? 1,
+      totalProducts: data.totalProducts ?? results.length,
+      hasNextPage: Boolean(data.hasNextPage),
+      hasPrevPage: Boolean(data.hasPrevPage),
+    },
   }
 }
 
-export async function getProductBySlug(slug) {
-  await delay(120)
-  return catalog.find((product) => product.slug === slug) || null
+export async function getProductById(productId) {
+  const [prodRes, catResult] = await Promise.all([
+    productsApi.getById(productId),
+    getCategories({ page: 1, limit: 100 }).catch(() => ({ categories: [] })),
+  ])
+  if (!prodRes?.data) return null
+  const categoryMap = Object.fromEntries(
+    catResult.categories.map((cat) => [cat._id, cat.name]),
+  )
+  return normalizeFreeApiProduct(prodRes.data, categoryMap)
 }
 
 export async function getRelatedProducts(product, limit = 4) {
-  await delay(100)
   if (!product) return []
-
-  const sameCategory = catalog.filter(
-    (item) => item.id !== product.id && item.category === product.category,
-  )
-  const others = catalog.filter(
-    (item) => item.id !== product.id && item.category !== product.category,
-  )
-
-  return [...sameCategory, ...others].slice(0, limit)
-}
-
-export async function getCategories() {
-  await delay(80)
-  const counts = catalog.reduce((acc, product) => {
-    acc[product.category] = (acc[product.category] || 0) + 1
-    return acc
-  }, {})
-
-  return Object.entries(counts).map(([name, count]) => ({
-    name,
-    slug: name.toLowerCase(),
-    count,
-    description: CATEGORY_DESCRIPTIONS[name] || 'Precision essentials for daily work.',
-  }))
+  const { products } = await getProducts({
+    categoryId: product.categoryId || 'all',
+    page: 1,
+    limit: limit + 2,
+  })
+  return products.filter((item) => item.id !== product.id).slice(0, limit)
 }

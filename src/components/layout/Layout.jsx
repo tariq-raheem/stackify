@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ToastViewport } from '../ui/Toast'
+import { AuthModal } from './AuthModal'
 import { CartDrawer } from './CartDrawer'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
@@ -31,6 +32,7 @@ export function Layout() {
       <Footer />
       <CartDrawer />
       <WishlistModal />
+      <AuthModal />
       <ToastViewport />
     </div>
   )

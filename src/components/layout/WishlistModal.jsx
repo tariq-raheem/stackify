@@ -15,30 +15,24 @@ export function WishlistModal() {
   useEffect(() => {
     if (!isWishlistOpen) return
     let active = true
-    getProducts().then(({ products }) => {
-      if (active) {
-        setSavedProducts(products.filter((product) => wishlist.includes(product.id)))
-      }
-    })
+    getProducts({ page: 1, limit: 50 })
+      .then(({ products }) => {
+        if (active) {
+          setSavedProducts(products.filter((product) => wishlist.includes(product.id)))
+        }
+      })
+      .catch(() => {})
     return () => {
       active = false
     }
   }, [isWishlistOpen, wishlist])
-
-  const handleMoveToBag = (product) => {
-    const defaultVariant = {
-      color: product.variants?.colors?.[0]?.name || 'Standard',
-      size: product.variants?.sizes?.[0] || 'Standard',
-    }
-    addItem(product, defaultVariant, 1, { openDrawer: true })
-  }
 
   return (
     <Modal
       isOpen={isWishlistOpen}
       onClose={closeWishlist}
       title={`Saved Items (${wishlist.length})`}
-      description="Items bookmarked for your workspace or carry setup."
+      description="Bookmarked FreeAPI products ready to add to your cart."
     >
       {savedProducts.length === 0 ? (
         <div className="flex flex-col items-center py-12 text-center">
@@ -57,7 +51,7 @@ export function WishlistModal() {
           {savedProducts.map((product) => (
             <li key={product.id} className="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0">
               <Link
-                to={`/product/${product.slug}`}
+                to={`/product/${product.id}`}
                 onClick={closeWishlist}
                 className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border-subtle"
               >
@@ -69,7 +63,7 @@ export function WishlistModal() {
               </Link>
               <div className="min-w-0 flex-1">
                 <Link
-                  to={`/product/${product.slug}`}
+                  to={`/product/${product.id}`}
                   onClick={closeWishlist}
                   className="block truncate font-display text-sm font-semibold text-ink-primary hover:text-accent"
                 >
@@ -84,7 +78,7 @@ export function WishlistModal() {
                   variant="dark"
                   size="sm"
                   disabled={product.stock <= 0}
-                  onClick={() => handleMoveToBag(product)}
+                  onClick={() => addItem(product, 1, { openDrawer: true })}
                 >
                   <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                   Add

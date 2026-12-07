@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Layers, Plus, Star } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowRight, Database, Layers, Plus, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ProductCard } from '../components/product/ProductCard'
 import { Badge } from '../components/ui/Badge'
@@ -8,166 +8,135 @@ import { Modal } from '../components/ui/Modal'
 import { ProductImage } from '../components/ui/ProductImage'
 import { Skeleton } from '../components/ui/Skeleton'
 import { useCart } from '../hooks/useCart'
-import { getCategories, getProducts } from '../services/productService'
+import { seedApi } from '../services/ecommerceApi'
+import { getProducts } from '../services/productService'
 import { cn, formatCurrency } from '../utils/format'
-
-const DESK_HOTSPOTS = [
-  {
-    number: '01',
-    slug: 'aether-anc-headphones',
-    shortTitle: 'Aether Studio ANC',
-    price: 329,
-    top: '23%',
-    left: '29%',
-  },
-  {
-    number: '02',
-    slug: 'monolith-75-mechanical-keyboard',
-    shortTitle: 'Monolith 75%',
-    price: 245,
-    top: '67%',
-    left: '51%',
-  },
-  {
-    number: '03',
-    slug: 'solis-architect-task-lamp',
-    shortTitle: 'Solis Architect',
-    price: 165,
-    top: '27%',
-    left: '64%',
-  },
-]
 
 const VALUE_PILLARS = [
   {
     index: '[ 01 ]',
-    title: '2-YEAR HARDWARE WARRANTY',
+    title: 'LIVE FREEAPI CATALOG',
     description:
-      'Every CNC chassis, switch assembly, and acoustic driver is covered against defects.',
+      'Every product, category, stock count, and detail view is fetched live from FreeAPI.',
   },
   {
     index: '[ 02 ]',
-    title: 'COMPLIMENTARY EXPRESS SHIPPING',
-    description: 'Carbon-neutral courier delivery free on orders over $150.',
+    title: 'SYNCED CART & COUPONS',
+    description:
+      'Cart items and discount codes persist on FreeAPI across sessions and checkout.',
   },
   {
     index: '[ 03 ]',
-    title: '30-DAY STUDIO TRIAL',
+    title: 'END-TO-END ORDER TRACKING',
     description:
-      'Test hardware in your daily workflow. Return effortlessly if it is not a fit.',
+      'Razorpay and PayPal orders, address management, and live status updates built in.',
   },
 ]
 
 export function HomePage() {
-  const { addItem } = useCart()
-  const [allProducts, setAllProducts] = useState([])
+  const { addItem, showToast } = useCart()
+  const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
+  const [totalProducts, setTotalProducts] = useState(0)
   const [selectedCategory, setSelectedCategory] = useState('all')
-  const [activeHotspot, setActiveHotspot] = useState('01')
+  const [activeHotspot, setActiveHotspot] = useState(0)
   const [setupModalOpen, setSetupModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [seeding, setSeeding] = useState(false)
+  const [apiError, setApiError] = useState('')
+
+  const loadCatalog = useCallback(async () => {
+    setLoading(true)
+    setApiError('')
+    try {
+      const res = await getProducts({ page: 1, limit: 24 })
+      setProducts(res.products)
+      setCategories(res.categories)
+      setTotalProducts(res.total)
+    } catch (err) {
+      setApiError(err?.message || 'Unable to reach FreeAPI server')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
-    Promise.all([getProducts({ sort: 'featured' }), getCategories()])
-      .then(([productResult, categoryList]) => {
+    getProducts({ page: 1, limit: 24 })
+      .then((res) => {
         if (!active) return
-        setAllProducts(productResult.products)
-        setCategories(categoryList)
+        setProducts(res.products)
+        setCategories(res.categories)
+        setTotalProducts(res.total)
+        setApiError('')
+      })
+      .catch((err) => {
+        if (active) setApiError(err?.message || 'Unable to reach FreeAPI server')
       })
       .finally(() => {
         if (active) setLoading(false)
       })
-
     return () => {
       active = false
     }
   }, [])
 
-  const setupProducts = useMemo(
-    () =>
-      DESK_HOTSPOTS.map((spot) =>
-        allProducts.find((item) => item.slug === spot.slug),
-      ).filter(Boolean),
-    [allProducts],
-  )
-
-  const bentoProducts = useMemo(() => {
-    const filtered =
-      selectedCategory === 'all'
-        ? allProducts
-        : allProducts.filter(
-            (item) => item.category.toLowerCase() === selectedCategory.toLowerCase(),
-          )
-
-    if (selectedCategory === 'all') {
-      const preferredOrder = [
-        'monolith-75-mechanical-keyboard',
-        'datum-precision-mouse',
-        'vector-ballistic-pack-24l',
-        'resonance-field-speaker',
-        'chronos-field-timepiece',
-      ]
-      const ordered = preferredOrder
-        .map((slug) => filtered.find((item) => item.slug === slug))
-        .filter(Boolean)
-      if (ordered.length === 5) return ordered
+  const handleSeedDatabase = async () => {
+    setSeeding(true)
+    try {
+      await seedApi.seedEcommerce()
+      showToast('FreeAPI Ecommerce database seeded!', 'success')
+      await loadCatalog()
+    } catch (err) {
+      showToast(err?.message || 'Failed to seed FreeAPI database', 'error')
+    } finally {
+      setSeeding(false)
     }
-
-    return filtered.slice(0, 5)
-  }, [allProducts, selectedCategory])
-
-  const quickAddDefault = (product) => {
-    addItem(
-      product,
-      {
-        color: product.variants?.colors?.[0]?.name || 'Standard',
-        size: product.variants?.sizes?.[0] || 'Standard',
-      },
-      1,
-      { openDrawer: true },
-    )
   }
 
-  const handleAddFullSetup = () => {
-    setupProducts.forEach((product, idx) => {
-      addItem(
-        product,
-        {
-          color: product.variants?.colors?.[0]?.name || 'Standard',
-          size: product.variants?.sizes?.[0] || 'Standard',
-        },
-        1,
-        { openDrawer: idx === setupProducts.length - 1 },
-      )
-    })
-    setSetupModalOpen(false)
-  }
+  const deskHotspots = useMemo(() => {
+    const positions = [
+      { number: '01', top: '23%', left: '29%' },
+      { number: '02', top: '67%', left: '51%' },
+      { number: '03', top: '27%', left: '64%' },
+    ]
+    return positions.map((pos, idx) => ({
+      ...pos,
+      product: products[idx] || null,
+    }))
+  }, [products])
 
+  const filteredProducts = useMemo(() => {
+    if (selectedCategory === 'all') return products.slice(0, 5)
+    return products
+      .filter((item) => item.categoryId === selectedCategory)
+      .slice(0, 6)
+  }, [products, selectedCategory])
+
+  const setupProducts = useMemo(() => products.slice(0, 3), [products])
   const setupTotal = setupProducts.reduce((sum, item) => sum + item.price, 0)
 
-  const featureCard = bentoProducts[0]
-  const topRightCards = bentoProducts.slice(1, 3)
-  const bottomCards = bentoProducts.slice(3, 5)
+  const featureCard = filteredProducts[0]
+  const topRightCards = filteredProducts.slice(1, 3)
+  const bottomCards = filteredProducts.slice(3, 5)
 
   return (
     <div className="pb-16">
       {/* Hero Bento Section */}
       <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
         <div className="grid gap-4 lg:grid-cols-12">
-          {/* Left Bento Column */}
           <div className="flex flex-col gap-4 lg:col-span-4">
             <div className="flex flex-1 flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
               <div>
-                <Badge tone="accent">STK // SYSTEM 01</Badge>
+                <Badge tone="accent">STK // FREEAPI LIVE</Badge>
 
                 <h1 className="mt-5 font-display text-3xl font-bold leading-[1.05] tracking-tight text-ink-primary sm:text-4xl">
-                  Precision tools for focused desks &amp; transit.
+                  Precision storefront powered by FreeAPI.
                 </h1>
 
                 <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-                  Machined aluminum input instruments, reference studio acoustics, and
-                  weatherproof carry systems engineered for tactile clarity.
+                  Live products, categories, cart sync, coupons, addresses, and Razorpay/PayPal
+                  checkout integrated end-to-end.
                 </p>
               </div>
 
@@ -178,11 +147,11 @@ export function HomePage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </Link>
-                <Link to="/shop?category=workspace">
+                <Link to="/admin">
                   <Button variant="secondary" size="md" className="gap-2">
-                    <span>Workspace</span>
+                    <span>API Studio</span>
                     <span className="rounded border border-border-strong bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary">
-                      STK
+                      ADMIN
                     </span>
                   </Button>
                 </Link>
@@ -192,42 +161,41 @@ export function HomePage() {
             <div className="grid grid-cols-3 gap-4 rounded-2xl border border-border-subtle bg-surface p-5 lg:grid-cols-1 lg:gap-4 lg:p-6">
               <div>
                 <p className="font-display text-2xl font-bold tracking-tight text-ink-primary">
-                  {allProducts.length || 14}
+                  {totalProducts}
                 </p>
                 <p className="font-mono text-[10px] font-medium tracking-wider text-accent uppercase">
-                  Instruments
+                  Live Products
                 </p>
               </div>
               <div>
                 <p className="font-display text-2xl font-bold tracking-tight text-ink-primary">
-                  4.8★
+                  {categories.length}
                 </p>
                 <p className="font-mono text-[10px] font-medium tracking-wider text-accent uppercase">
-                  Verified Reviews
+                  Categories
                 </p>
               </div>
               <div>
                 <p className="font-display text-2xl font-bold tracking-tight text-ink-primary">
-                  48h
+                  26
                 </p>
                 <p className="font-mono text-[10px] font-medium tracking-wider text-accent uppercase">
-                  Global Dispatch
+                  E-Commerce APIs
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right Interactive Desk Stage */}
           <div className="relative min-h-[340px] overflow-hidden rounded-2xl border border-border-subtle bg-surface-elevated sm:min-h-[440px] lg:col-span-8 lg:min-h-[540px]">
             <img
               src="/images/hero-desk.jpg"
-              alt="Overhead minimalist studio desk setup with Aether Studio ANC headphones, Monolith 75% mechanical keyboard, and Solis Architect task lamp"
+              alt="Stackify studio desk showcase"
               className="h-full w-full object-cover"
             />
 
-            {/* Interactive Hotspots */}
-            {DESK_HOTSPOTS.map((spot) => {
-              const isActive = activeHotspot === spot.number
+            {deskHotspots.map((spot, idx) => {
+              if (!spot.product) return null
+              const isActive = activeHotspot === idx
               return (
                 <div
                   key={spot.number}
@@ -236,8 +204,8 @@ export function HomePage() {
                 >
                   <button
                     type="button"
-                    onClick={() => setActiveHotspot(spot.number)}
-                    aria-label={`Inspect ${spot.shortTitle}, ${formatCurrency(spot.price)}`}
+                    onClick={() => setActiveHotspot(idx)}
+                    aria-label={`Inspect ${spot.product.title}`}
                     aria-pressed={isActive}
                     className={cn(
                       'flex h-8 w-8 items-center justify-center rounded-full border-2 font-mono text-[11px] font-bold shadow-lg transition-transform duration-150 cursor-pointer',
@@ -250,33 +218,40 @@ export function HomePage() {
                   </button>
 
                   <Link
-                    to={`/product/${spot.slug}`}
+                    to={`/product/${spot.product.id}`}
                     className={cn(
-                      'mt-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11px] font-medium shadow-md backdrop-blur-md transition-all',
+                      'mt-1.5 inline-flex max-w-[190px] items-center gap-1.5 truncate rounded-lg border px-2.5 py-1 text-[11px] font-medium shadow-md backdrop-blur-md transition-all',
                       isActive
                         ? 'border-accent/40 bg-canvas/95 text-ink-primary'
                         : 'border-border-subtle bg-canvas/88 text-ink-secondary hover:bg-canvas hover:text-ink-primary',
                     )}
                   >
-                    <span>{spot.shortTitle}</span>
+                    <span className="truncate">{spot.product.title}</span>
                     <span className="font-mono text-ink-muted">//</span>
                     <span className="font-mono font-semibold text-ink-primary">
-                      ${spot.price}
+                      {formatCurrency(spot.product.price)}
                     </span>
                   </Link>
                 </div>
               )
             })}
 
-            <div className="absolute bottom-4 left-4">
-              <button
-                type="button"
-                onClick={() => setSetupModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-canvas/95 px-3.5 py-2 font-mono text-xs font-medium text-ink-primary shadow-md backdrop-blur-md transition-colors hover:border-accent hover:bg-canvas cursor-pointer"
-              >
-                <Layers className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>Interactive Desk // Shop the Setup</span>
-              </button>
+            <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
+              {setupProducts.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setSetupModalOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-canvas/95 px-3.5 py-2 font-mono text-xs font-medium text-ink-primary shadow-md backdrop-blur-md transition-colors hover:border-accent hover:bg-canvas cursor-pointer"
+                >
+                  <Layers className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                  <span>Featured Trio // Shop the Setup</span>
+                </button>
+              ) : (
+                <Button variant="primary" size="sm" loading={seeding} onClick={handleSeedDatabase}>
+                  <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                  Seed FreeAPI Storefront
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -284,7 +259,7 @@ export function HomePage() {
 
       {/* Category Filter Pills */}
       <section
-        aria-label="Filter featured hardware by category"
+        aria-label="Filter featured products by category"
         className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -303,30 +278,22 @@ export function HomePage() {
               [ All ]
             </button>
 
-            {categories.map((cat) => {
-              const active = selectedCategory === cat.slug
+            {categories.slice(0, 7).map((cat) => {
+              const active = selectedCategory === cat.id
               return (
                 <button
-                  key={cat.slug}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.slug)}
+                  onClick={() => setSelectedCategory(cat.id)}
                   aria-pressed={active}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                    'rounded-xl px-3.5 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer',
                     active
                       ? 'bg-accent text-accent-ink font-semibold'
                       : 'border border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink-primary',
                   )}
                 >
-                  <span>{cat.name}</span>
-                  <span
-                    className={cn(
-                      'font-mono text-[11px]',
-                      active ? 'text-accent-ink/80' : 'text-ink-muted',
-                    )}
-                  >
-                    {cat.count}
-                  </span>
+                  {cat.name}
                 </button>
               )
             })}
@@ -336,7 +303,7 @@ export function HomePage() {
             to="/shop"
             className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-ink-secondary hover:text-accent"
           >
-            Full catalog ({allProducts.length || 14})
+            Full catalog ({totalProducts})
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
@@ -352,20 +319,54 @@ export function HomePage() {
               <Skeleton className="h-[222px] rounded-2xl" />
             </div>
           </div>
-        ) : bentoProducts.length <= 3 ? (
+        ) : apiError ? (
+          <div className="flex flex-col items-center rounded-2xl border border-border-subtle bg-surface px-6 py-16 text-center">
+            <Badge tone="danger">API Connection Error</Badge>
+            <h2 className="mt-4 font-display text-2xl font-bold text-ink-primary">
+              Could not load FreeAPI catalog
+            </h2>
+            <p className="mt-2 max-w-md text-sm text-ink-secondary">{apiError}</p>
+            <Button variant="primary" className="mt-6" onClick={loadCatalog}>
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Retry FreeAPI
+            </Button>
+          </div>
+        ) : products.length === 0 ? (
+          <div className="flex flex-col items-center rounded-2xl border border-border-subtle bg-surface px-6 py-20 text-center">
+            <Badge tone="accent">0 Products in FreeAPI</Badge>
+            <h2 className="mt-4 font-display text-2xl font-bold text-ink-primary">
+              Initialize your FreeAPI E-Commerce Database
+            </h2>
+            <p className="mt-2 max-w-lg text-sm text-ink-secondary">
+              Your FreeAPI server currently has 0 products. Click below to call{' '}
+              <code className="font-mono text-accent">POST /seed/ecommerce</code> and populate live
+              products, categories, coupons, and orders.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button variant="primary" size="lg" loading={seeding} onClick={handleSeedDatabase}>
+                <Database className="h-4 w-4" aria-hidden="true" />
+                Seed FreeAPI Storefront
+              </Button>
+              <Link to="/admin">
+                <Button variant="secondary" size="lg">
+                  Open Admin Studio
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : filteredProducts.length <= 3 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {bentoProducts.map((product) => (
+            {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Top Bento Row: Large Feature + Two Stacked Split Cards */}
             <div className="grid gap-4 lg:grid-cols-12">
               {featureCard && (
                 <article className="group flex flex-col justify-between rounded-2xl border border-border-subtle bg-surface p-5 transition-colors hover:border-border-strong lg:col-span-7">
                   <Link
-                    to={`/product/${featureCard.slug}`}
+                    to={`/product/${featureCard.id}`}
                     className="block aspect-[16/10] overflow-hidden rounded-xl bg-surface-elevated"
                   >
                     <ProductImage
@@ -380,19 +381,14 @@ export function HomePage() {
                   <div className="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge tone="accent">
-                          {featureCard.isNew ? 'New Release' : 'Featured'}
-                        </Badge>
+                        <Badge tone="accent">{featureCard.category}</Badge>
                         <span className="font-mono text-[11px] text-ink-muted">
-                          {featureCard.category} // Hardware
+                          Stock: {featureCard.stock}
                         </span>
                       </div>
 
                       <h2 className="font-display text-xl font-bold text-ink-primary sm:text-2xl">
-                        <Link
-                          to={`/product/${featureCard.slug}`}
-                          className="hover:text-accent"
-                        >
+                        <Link to={`/product/${featureCard.id}`} className="hover:text-accent">
                           {featureCard.title}
                         </Link>
                       </h2>
@@ -401,41 +397,38 @@ export function HomePage() {
                         {formatCurrency(featureCard.price)}
                       </p>
 
-                      {featureCard.specs?.length > 0 && (
-                        <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-ink-secondary">
-                          {featureCard.specs.slice(0, 2).map((spec) => (
-                            <li key={spec} className="flex items-center gap-1.5">
-                              <span className="h-1 w-1 rounded-full bg-accent" />
-                              <span>{spec}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                      <p className="line-clamp-2 max-w-lg text-xs text-ink-secondary">
+                        {featureCard.description}
+                      </p>
                     </div>
 
                     <Button
                       variant="dark"
                       size="md"
-                      onClick={() => quickAddDefault(featureCard)}
+                      disabled={featureCard.stock <= 0}
+                      onClick={() => addItem(featureCard, 1, { openDrawer: true })}
                       className="shrink-0"
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
-                      Add to Setup
+                      Add to Bag
                     </Button>
                   </div>
                 </article>
               )}
 
               <div className="grid gap-4 lg:col-span-5">
-                {topRightCards.map((product, index) => (
+                {topRightCards.map((product) => (
                   <article
                     key={product.id}
                     className="group grid grid-cols-12 items-center gap-4 rounded-2xl border border-border-subtle bg-surface p-5 transition-colors hover:border-border-strong"
                   >
                     <div className="col-span-7 flex h-full flex-col justify-between">
                       <div>
-                        <h3 className="font-display text-lg font-bold leading-snug text-ink-primary">
-                          <Link to={`/product/${product.slug}`} className="hover:text-accent">
+                        <span className="font-mono text-[10px] text-ink-muted uppercase">
+                          {product.category}
+                        </span>
+                        <h3 className="mt-1 font-display text-lg font-bold leading-snug text-ink-primary">
+                          <Link to={`/product/${product.id}`} className="hover:text-accent">
                             {product.title}
                           </Link>
                         </h3>
@@ -444,27 +437,21 @@ export function HomePage() {
                         </p>
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between gap-2">
+                      <div className="mt-5">
                         <Button
                           variant="dark"
                           size="sm"
-                          onClick={() => quickAddDefault(product)}
+                          disabled={product.stock <= 0}
+                          onClick={() => addItem(product, 1, { openDrawer: true })}
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           Add
                         </Button>
-
-                        {index === 0 && (
-                          <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-ink-primary">
-                            <Star className="h-3.5 w-3.5 fill-accent text-accent" aria-hidden="true" />
-                            {product.rating.toFixed(1)}
-                          </span>
-                        )}
                       </div>
                     </div>
 
                     <Link
-                      to={`/product/${product.slug}`}
+                      to={`/product/${product.id}`}
                       className="col-span-5 aspect-square overflow-hidden rounded-xl bg-surface-elevated"
                     >
                       <ProductImage
@@ -479,7 +466,6 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Bottom Bento Row: Two Horizontal Feature Cards */}
             {bottomCards.length > 0 && (
               <div className="grid gap-4 lg:grid-cols-2">
                 {bottomCards.map((product, idx) => (
@@ -489,24 +475,21 @@ export function HomePage() {
                   >
                     <div className="col-span-7 flex h-full flex-col justify-between">
                       <div>
-                        <h3 className="font-display text-lg font-bold leading-snug text-ink-primary">
-                          <Link to={`/product/${product.slug}`} className="hover:text-accent">
+                        <span className="font-mono text-[10px] text-ink-muted uppercase">
+                          {product.category}
+                        </span>
+                        <h3 className="mt-1 font-display text-lg font-bold leading-snug text-ink-primary">
+                          <Link to={`/product/${product.id}`} className="hover:text-accent">
                             {product.title}
                           </Link>
                         </h3>
                         <p className="mt-1 font-mono text-sm font-semibold text-ink-secondary">
                           {formatCurrency(product.price)}
                         </p>
-
-                        {idx === 0 && product.specs?.length > 0 && (
-                          <ul className="mt-3 space-y-1 text-xs text-ink-secondary">
-                            {product.specs.slice(0, 2).map((spec) => (
-                              <li key={spec} className="flex items-center gap-1.5">
-                                <span className="h-1 w-1 shrink-0 rounded-full bg-accent" />
-                                <span className="truncate">{spec}</span>
-                              </li>
-                            ))}
-                          </ul>
+                        {idx === 0 && (
+                          <p className="mt-2 line-clamp-2 text-xs text-ink-secondary">
+                            {product.description}
+                          </p>
                         )}
                       </div>
 
@@ -514,7 +497,8 @@ export function HomePage() {
                         <Button
                           variant={idx === 0 ? 'primary' : 'dark'}
                           size="sm"
-                          onClick={() => quickAddDefault(product)}
+                          disabled={product.stock <= 0}
+                          onClick={() => addItem(product, 1, { openDrawer: true })}
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           Add
@@ -523,7 +507,7 @@ export function HomePage() {
                     </div>
 
                     <Link
-                      to={`/product/${product.slug}`}
+                      to={`/product/${product.id}`}
                       className="col-span-5 aspect-[4/3.2] overflow-hidden rounded-xl bg-surface-elevated"
                     >
                       <ProductImage
@@ -560,12 +544,12 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Interactive Desk Bundle Modal */}
+      {/* Featured Trio Modal */}
       <Modal
         isOpen={setupModalOpen}
         onClose={() => setSetupModalOpen(false)}
-        title="Interactive Desk // Studio Setup"
-        description="The three flagship instruments featured on the studio desk above."
+        title="Featured Trio // Live Setup"
+        description="Top 3 live items fetched from FreeAPI /ecommerce/products."
         footer={
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -574,21 +558,20 @@ export function HomePage() {
                 {formatCurrency(setupTotal)}
               </p>
             </div>
-            <Button variant="primary" size="lg" onClick={handleAddFullSetup}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Add Complete Setup
-            </Button>
+            <Link to="/shop" onClick={() => setSetupModalOpen(false)}>
+              <Button variant="primary" size="lg">
+                Browse Full Catalog
+              </Button>
+            </Link>
           </div>
         }
       >
         <ul className="divide-y divide-border-subtle">
           {setupProducts.map((product, index) => (
             <li key={product.id} className="flex items-center gap-4 py-3.5 first:pt-0 last:pb-0">
-              <span className="font-mono text-xs font-bold text-accent">
-                0{index + 1}
-              </span>
+              <span className="font-mono text-xs font-bold text-accent">0{index + 1}</span>
               <Link
-                to={`/product/${product.slug}`}
+                to={`/product/${product.id}`}
                 onClick={() => setSetupModalOpen(false)}
                 className="h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-border-subtle"
               >
@@ -600,7 +583,7 @@ export function HomePage() {
               </Link>
               <div className="min-w-0 flex-1">
                 <Link
-                  to={`/product/${product.slug}`}
+                  to={`/product/${product.id}`}
                   onClick={() => setSetupModalOpen(false)}
                   className="block truncate font-display text-sm font-semibold text-ink-primary hover:text-accent"
                 >
@@ -610,7 +593,11 @@ export function HomePage() {
                   {formatCurrency(product.price)}
                 </p>
               </div>
-              <Button variant="dark" size="sm" onClick={() => quickAddDefault(product)}>
+              <Button
+                variant="dark"
+                size="sm"
+                onClick={() => addItem(product, 1, { openDrawer: true })}
+              >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 Add
               </Button>

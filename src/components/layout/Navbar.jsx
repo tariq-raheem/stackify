@@ -1,20 +1,20 @@
 import { useState } from 'react'
-import { Heart, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { Heart, Menu, Search, ShoppingBag, User, X } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
 import { cn } from '../../utils/format'
 
 const NAV_LINKS = [
-  { label: 'Shop All', to: '/shop', category: null },
-  { label: 'Audio', to: '/shop?category=audio', category: 'audio' },
-  { label: 'Workspace', to: '/shop?category=workspace', category: 'workspace' },
-  { label: 'Carry', to: '/shop?category=carry', category: 'carry' },
-  { label: 'Objects', to: '/shop?category=objects', category: 'objects' },
-  { label: 'Orders', to: '/orders', category: 'orders' },
+  { label: 'Home', to: '/' },
+  { label: 'Catalog', to: '/shop' },
+  { label: 'Orders', to: '/orders' },
+  { label: 'Admin Studio', to: '/admin' },
 ]
 
 export function Navbar() {
-  const { itemCount, wishlist, orders, openCart, openWishlist } = useCart()
+  const { itemCount, wishlist, openCart, openWishlist } = useCart()
+  const { isAuthenticated, user, openAuthModal } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -27,10 +27,6 @@ export function Navbar() {
   const currentPathKey = `${location.pathname}${location.search}`
   const mobileMenuOpen = menuOpenForPath === currentPathKey
   const queryValue = isShopPage ? urlQuery : draftQuery
-
-  const activeCategory = isShopPage
-    ? (searchParams.get('category') || 'all').toLowerCase()
-    : null
 
   const handleSearchChange = (event) => {
     const nextValue = event.target.value
@@ -75,7 +71,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-canvas/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           className="flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-ink-primary focus-visible:outline-2 focus-visible:outline-accent"
@@ -87,14 +83,12 @@ export function Navbar() {
           <span>STACKIFY</span>
         </Link>
 
-        <nav aria-label="Primary categories" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => {
-            const isOrdersLink = link.to === '/orders'
-            const isActive = isOrdersLink
-              ? location.pathname.startsWith('/orders')
-              : isShopPage &&
-                ((link.category === null && activeCategory === 'all') ||
-                  link.category === activeCategory)
+            const isActive =
+              link.to === '/'
+                ? location.pathname === '/'
+                : location.pathname.startsWith(link.to)
 
             return (
               <Link
@@ -108,21 +102,16 @@ export function Navbar() {
                 )}
               >
                 <span>{link.label}</span>
-                {isOrdersLink && orders.length > 0 && (
-                  <span className="rounded-full bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-primary">
-                    {orders.length}
-                  </span>
-                )}
               </Link>
             )
           })}
         </nav>
 
-        <div className="flex items-center justify-end gap-2 sm:gap-2.5">
+        <div className="flex items-center justify-end gap-2">
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className="relative hidden w-56 md:block lg:w-64"
+            className="relative hidden w-48 md:block lg:w-56"
           >
             <Search
               className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
@@ -147,6 +136,23 @@ export function Navbar() {
               </button>
             )}
           </form>
+
+          <button
+            type="button"
+            onClick={openAuthModal}
+            aria-label={isAuthenticated ? `Account: ${user?.username}` : 'Sign in to FreeAPI'}
+            className={cn(
+              'relative flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition-colors cursor-pointer',
+              isAuthenticated
+                ? 'border-success/40 bg-success/10 text-ink-primary'
+                : 'border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+            )}
+          >
+            <User className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">
+              {isAuthenticated ? user?.username : 'Account'}
+            </span>
+          </button>
 
           <button
             type="button"
@@ -181,7 +187,7 @@ export function Navbar() {
             }
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary lg:hidden cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink-secondary hover:text-ink-primary xl:hidden cursor-pointer"
           >
             {mobileMenuOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -193,7 +199,7 @@ export function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-border-subtle bg-surface px-4 py-4 lg:hidden">
+        <div className="border-t border-border-subtle bg-surface px-4 py-4 xl:hidden">
           <form onSubmit={handleSearchSubmit} role="search" className="relative mb-3 md:hidden">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
@@ -208,7 +214,7 @@ export function Navbar() {
               className="h-10 w-full rounded-xl border border-border-subtle bg-canvas pr-9 pl-9 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
             />
           </form>
-          <nav aria-label="Mobile categories" className="grid grid-cols-2 gap-1.5">
+          <nav aria-label="Mobile categories" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             {NAV_LINKS.map((link) => (
               <Link
                 key={link.label}

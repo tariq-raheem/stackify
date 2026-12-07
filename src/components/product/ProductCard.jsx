@@ -1,4 +1,4 @@
-import { Heart, Plus, Star } from 'lucide-react'
+import { Heart, Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../hooks/useCart'
 import { cn, formatCurrency } from '../../utils/format'
@@ -11,20 +11,10 @@ export function ProductCard({ product }) {
   const isWishlisted = wishlist.includes(product.id)
   const isOutOfStock = product.stock <= 0
 
-  const discountPercent =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : null
-
-  const defaultVariant = {
-    color: product.variants?.colors?.[0]?.name || 'Standard',
-    size: product.variants?.sizes?.[0] || 'Standard',
-  }
-
   const handleQuickAdd = (event) => {
     event.preventDefault()
     event.stopPropagation()
-    addItem(product, defaultVariant, 1, { openDrawer: true })
+    addItem(product, 1, { openDrawer: true })
   }
 
   const handleToggleWishlist = (event) => {
@@ -37,7 +27,7 @@ export function ProductCard({ product }) {
     <article className="group flex flex-col rounded-2xl border border-border-subtle bg-surface p-3.5 transition-all duration-200 hover:border-border-strong">
       <div className="relative aspect-[4/4.1] overflow-hidden rounded-xl bg-surface-elevated">
         <Link
-          to={`/product/${product.slug}`}
+          to={`/product/${product.id}`}
           className="block h-full w-full focus-visible:outline-2 focus-visible:outline-accent"
           aria-label={`View ${product.title}`}
         >
@@ -50,11 +40,10 @@ export function ProductCard({ product }) {
         </Link>
 
         <div className="pointer-events-none absolute top-2.5 right-13 left-2.5 flex flex-wrap gap-1.5">
-          {product.isNew && <Badge tone="accent">New Release</Badge>}
-          {discountPercent && <Badge tone="solid">-{discountPercent}%</Badge>}
           {product.stock > 0 && product.stock <= 5 && (
             <Badge tone="danger">Only {product.stock} left</Badge>
           )}
+          {product.stock > 5 && <Badge tone="accent">{product.category}</Badge>}
         </div>
 
         <button
@@ -77,48 +66,31 @@ export function ProductCard({ product }) {
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[11px] tracking-wider text-ink-muted uppercase">
-              {product.category} // Hardware
+              {product.category}
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-primary">
-              <Star className="h-3.5 w-3.5 fill-accent text-accent" aria-hidden="true" />
-              {product.rating.toFixed(1)}
+            <span className="font-mono text-[11px] text-ink-secondary">
+              {isOutOfStock ? 'Out of stock' : `${product.stock} in stock`}
             </span>
           </div>
 
           <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-ink-primary">
             <Link
-              to={`/product/${product.slug}`}
+              to={`/product/${product.id}`}
               className="block transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
             >
               {product.title}
             </Link>
           </h3>
 
-          {product.variants?.colors?.length > 0 && (
-            <div className="mt-2.5 flex items-center gap-1.5" aria-label="Available finishes">
-              {product.variants.colors.map((color) => (
-                <span
-                  key={color.name}
-                  title={color.name}
-                  className="h-2.5 w-2.5 rounded-full border border-black/20"
-                  style={{ backgroundColor: color.hex }}
-                />
-              ))}
-            </div>
-          )}
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+            {product.description}
+          </p>
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-sm font-semibold text-ink-primary">
-              {formatCurrency(product.price)}
-            </span>
-            {product.originalPrice && (
-              <span className="font-mono text-xs text-ink-muted line-through">
-                {formatCurrency(product.originalPrice)}
-              </span>
-            )}
-          </div>
+          <span className="font-mono text-sm font-semibold text-ink-primary">
+            {formatCurrency(product.price)}
+          </span>
 
           <Button
             variant="dark"

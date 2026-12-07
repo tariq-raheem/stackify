@@ -7,44 +7,46 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Star,
   Truck,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { ProductCard } from '../components/product/ProductCard'
-import { VariantSelector } from '../components/product/VariantSelector'
 import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { ProductImage } from '../components/ui/ProductImage'
 import { ProductDetailSkeleton } from '../components/ui/Skeleton'
 import { useCart } from '../hooks/useCart'
-import { getProductBySlug, getRelatedProducts } from '../services/productService'
+import { getProductById, getRelatedProducts } from '../services/productService'
 import { cn, formatCurrency } from '../utils/format'
 
 export function ProductDetailPage() {
   const { slug } = useParams()
-  const [dataState, setDataState] = useState({ slug: null, product: null, related: [] })
+  const [dataState, setDataState] = useState({ id: null, product: null, related: [] })
 
   useEffect(() => {
     let active = true
 
-    getProductBySlug(slug).then(async (found) => {
-      if (!active) return
-      if (!found) {
-        setDataState({ slug, product: null, related: [] })
-        return
-      }
-      const relatedList = await getRelatedProducts(found, 4)
-      if (!active) return
-      setDataState({ slug, product: found, related: relatedList })
-    })
+    getProductById(slug)
+      .then(async (found) => {
+        if (!active) return
+        if (!found) {
+          setDataState({ id: slug, product: null, related: [] })
+          return
+        }
+        const relatedList = await getRelatedProducts(found, 4).catch(() => [])
+        if (!active) return
+        setDataState({ id: slug, product: found, related: relatedList })
+      })
+      .catch(() => {
+        if (active) setDataState({ id: slug, product: null, related: [] })
+      })
 
     return () => {
       active = false
     }
   }, [slug])
 
-  const loading = dataState.slug !== slug
+  const loading = dataState.id !== slug
 
   if (loading) {
     return (
@@ -62,7 +64,7 @@ export function ProductDetailPage() {
           Product not found
         </h1>
         <p className="mt-2 text-sm text-ink-secondary">
-          This item may have been discontinued or moved to another collection.
+          This FreeAPI product ID does not exist or has been deleted.
         </p>
         <Link to="/shop" className="mt-6">
           <Button variant="primary">Back to Catalog</Button>
@@ -84,31 +86,11 @@ function ProductDetailContent({ product, related }) {
   const { addItem, toggleWishlist, wishlist } = useCart()
 
   const [activeImageIndex, setActiveImageIndex] = useState(0)
-  const [selectedColor, setSelectedColor] = useState(
-    () => product.variants?.colors?.[0]?.name || 'Standard',
-  )
-  const [selectedSize, setSelectedSize] = useState(
-    () => product.variants?.sizes?.[0] || 'Standard',
-  )
   const [quantity, setQuantity] = useState(1)
 
   const isWishlisted = wishlist.includes(product.id)
   const isOutOfStock = product.stock <= 0
   const images = product.images?.length ? product.images : ['']
-
-  const discountPercent =
-    product.originalPrice && product.originalPrice > product.price
-      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : null
-
-  const handleAddToCart = () => {
-    addItem(
-      product,
-      { color: selectedColor, size: selectedSize },
-      quantity,
-      { openDrawer: true },
-    )
-  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -122,8 +104,8 @@ function ProductDetailContent({ product, related }) {
         </Link>
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         <Link
-          to={`/shop?category=${product.category.toLowerCase()}`}
-          className="hover:text-ink-primary"
+          to={`/shop?category=${product.categoryId}`}
+          className="capitalize hover:text-ink-primary"
         >
           {product.category}
         </Link>
@@ -168,9 +150,8 @@ function ProductDetailContent({ product, related }) {
         <div className="flex flex-col space-y-6 lg:col-span-5">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge tone="default">{product.category}</Badge>
-              {product.isNew && <Badge tone="accent">New Release</Badge>}
-              {discountPercent && <Badge tone="solid">Save {discountPercent}%</Badge>}
+              <Badge tone="accent">{product.category}</Badge>
+              <Badge tone="default">FreeAPI Live</Badge>
             </div>
 
             <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
@@ -178,14 +159,6 @@ function ProductDetailContent({ product, related }) {
             </h1>
 
             <div className="mt-3 flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-1.5 text-sm">
-                <Star className="h-4 w-4 fill-accent text-accent" aria-hidden="true" />
-                <span className="font-semibold text-ink-primary">{product.rating.toFixed(1)}</span>
-                <span className="text-ink-muted">({product.reviewCount} reviews)</span>
-              </div>
-
-              <span className="text-border-strong">•</span>
-
               {isOutOfStock ? (
                 <span className="font-mono text-xs font-medium text-danger">Out of Stock</span>
               ) : product.stock <= 5 ? (
@@ -204,11 +177,6 @@ function ProductDetailContent({ product, related }) {
               <span className="font-mono text-3xl font-bold text-ink-primary">
                 {formatCurrency(product.price)}
               </span>
-              {product.originalPrice && (
-                <span className="font-mono text-lg text-ink-muted line-through">
-                  {formatCurrency(product.originalPrice)}
-                </span>
-              )}
             </div>
           </div>
 
@@ -216,18 +184,7 @@ function ProductDetailContent({ product, related }) {
             {product.description}
           </p>
 
-          <div className="border-y border-border-subtle py-6">
-            <VariantSelector
-              colors={product.variants?.colors}
-              sizes={product.variants?.sizes}
-              selectedColor={selectedColor}
-              selectedSize={selectedSize}
-              onSelectColor={setSelectedColor}
-              onSelectSize={setSelectedSize}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 border-t border-border-subtle pt-6">
             <div className="inline-flex h-11 items-center rounded-xl border border-border-subtle bg-surface px-1">
               <button
                 type="button"
@@ -258,7 +215,7 @@ function ProductDetailContent({ product, related }) {
               variant="primary"
               size="lg"
               disabled={isOutOfStock}
-              onClick={handleAddToCart}
+              onClick={() => addItem(product, quantity, { openDrawer: true })}
               className="flex-1"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -280,13 +237,13 @@ function ProductDetailContent({ product, related }) {
           {product.specs?.length > 0 && (
             <div className="rounded-2xl border border-border-subtle bg-surface p-5">
               <h2 className="font-mono text-xs font-semibold tracking-wider text-ink-primary uppercase">
-                Technical Specifications
+                FreeAPI Product Metadata
               </h2>
               <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
                 {product.specs.map((spec) => (
                   <li key={spec} className="flex items-start gap-2.5">
                     <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" />
-                    <span>{spec}</span>
+                    <span className="break-all">{spec}</span>
                   </li>
                 ))}
               </ul>
@@ -296,11 +253,11 @@ function ProductDetailContent({ product, related }) {
           <div className="grid grid-cols-2 gap-3 text-xs text-ink-secondary">
             <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface p-3">
               <Truck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <span>Free shipping over $150</span>
+              <span>Synced with FreeAPI Cart</span>
             </div>
             <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface p-3">
               <ShieldCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <span>2-year studio warranty</span>
+              <span>Razorpay &amp; PayPal ready</span>
             </div>
           </div>
         </div>
@@ -311,10 +268,10 @@ function ProductDetailContent({ product, related }) {
           <div className="mb-8 flex items-end justify-between">
             <div>
               <p className="font-mono text-xs tracking-widest text-accent uppercase">
-                STK // Pair With
+                STK // Related
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-ink-primary">
-                Complementary Gear
+                More in {product.category}
               </h2>
             </div>
             <Link to="/shop" className="font-mono text-xs font-medium text-ink-secondary hover:text-accent">
