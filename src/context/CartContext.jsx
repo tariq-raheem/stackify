@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { CartContext } from '../hooks/useCart'
+import { ORDER_STAGES, createOrderRecord } from '../services/orderService'
 import { buildVariantKey } from '../utils/format'
 
 const CART_STORAGE_KEY = 'stackify_cart_v1'
 const WISHLIST_STORAGE_KEY = 'stackify_wishlist_v1'
+const ORDERS_STORAGE_KEY = 'stackify_orders_v1'
 const FREE_SHIPPING_THRESHOLD = 150
 const FLAT_SHIPPING_RATE = 12
 const TAX_RATE = 0.08
@@ -24,6 +26,7 @@ function initState() {
   return {
     items: readStoredJson(CART_STORAGE_KEY, []),
     wishlist: readStoredJson(WISHLIST_STORAGE_KEY, []),
+    orders: readStoredJson(ORDERS_STORAGE_KEY, []),
     isCartOpen: false,
     isWishlistOpen: false,
     toasts: [],
@@ -70,6 +73,30 @@ function cartReducer(state, action) {
       }
     }
 
+    case 'REORDER_ITEMS': {
+      const orderItems = action.payload
+      let nextItems = [...state.items]
+
+      for (const orderItem of orderItems) {
+        const existingIndex = nextItems.findIndex((item) => item.key === orderItem.key)
+        const maxStock = orderItem.maxStock || 99
+        if (existingIndex >= 0) {
+          const existing = nextItems[existingIndex]
+          nextItems[existingIndex] = {
+            ...existing,
+            quantity: Math.min(existing.quantity + orderItem.quantity, maxStock),
+          }
+        } else {
+          nextItems.push({ ...orderItem })
+        }
+      }
+
+      return {
+        ...state,
+        items: nextItems,
+      }
+    }
+
     case 'REMOVE_ITEM':
       return {
         ...state,
@@ -100,6 +127,52 @@ function cartReducer(state, action) {
         ...state,
         items: [],
       }
+
+    case 'PLACE_ORDER': {
+      const record = action.payload
+      return {
+        ...state,
+        items: [],
+        orders: [record, ...state.orders],
+      }
+    }
+
+    case 'ADVANCE_ORDER_STATUS': {
+      const { orderId, timestamp } = action.payload
+      return {
+        ...state,
+        orders: state.orders.map((order) => {
+          if (order.id !== orderId) return order
+          const maxIndex = ORDER_STAGES.length - 1
+          const nextIndex = Math.min((order.statusIndex || 0) + 1, maxIndex)
+          const timestamps = [...(order.stageTimestamps || [])]
+          while (timestamps.length < ORDER_STAGES.length) timestamps.push(null)
+          if (!timestamps[nextIndex]) {
+            timestamps[nextIndex] = timestamp
+          }
+          return {
+            ...order,
+            statusIndex: nextIndex,
+            stageTimestamps: timestamps,
+          }
+        }),
+      }
+    }
+
+    case 'RESET_ORDER_STATUS': {
+      const orderId = action.payload
+      return {
+        ...state,
+        orders: state.orders.map((order) => {
+          if (order.id !== orderId) return order
+          return {
+            ...order,
+            statusIndex: 0,
+            stageTimestamps: [order.createdAt, null, null, null, null],
+          }
+        }),
+      }
+    }
 
     case 'TOGGLE_WISHLIST': {
       const productId = action.payload
@@ -162,6 +235,14 @@ export function CartProvider({ children }) {
     }
   }, [state.wishlist])
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(state.orders))
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [state.orders])
+
   const dismissToast = useCallback((id) => {
     dispatch({ type: 'DISMISS_TOAST', payload: id })
   }, [])
@@ -193,6 +274,16 @@ export function CartProvider({ children }) {
     [showToast],
   )
 
+  const reorderItems = useCallback(
+    (orderItems) => {
+      if (!orderItems?.length) return
+      dispatch({ type: 'REORDER_ITEMS', payload: orderItems })
+      dispatch({ type: 'SET_CART_OPEN', payload: true })
+      showToast('Added order items back to your bag', 'success')
+    },
+    [showToast],
+  )
+
   const removeItem = useCallback(
     (key) => {
       dispatch({ type: 'REMOVE_ITEM', payload: key })
@@ -208,6 +299,35 @@ export function CartProvider({ children }) {
   const clearCart = useCallback(() => {
     dispatch({ type: 'CLEAR_CART' })
   }, [])
+
+  const placeOrder = useCallback(
+    (snapshot) => {
+      const record = createOrderRecord(snapshot)
+      dispatch({ type: 'PLACE_ORDER', payload: record })
+      showToast(`Order ${record.orderNumber} confirmed`, 'success')
+      return record
+    },
+    [showToast],
+  )
+
+  const advanceOrderStatus = useCallback(
+    (orderId) => {
+      dispatch({
+        type: 'ADVANCE_ORDER_STATUS',
+        payload: { orderId, timestamp: new Date().toISOString() },
+      })
+      showToast('Shipment tracking stage updated', 'success')
+    },
+    [showToast],
+  )
+
+  const resetOrderStatus = useCallback(
+    (orderId) => {
+      dispatch({ type: 'RESET_ORDER_STATUS', payload: orderId })
+      showToast('Tracking timeline reset to Confirmed')
+    },
+    [showToast],
+  )
 
   const toggleWishlist = useCallback(
     (product) => {
@@ -257,14 +377,19 @@ export function CartProvider({ children }) {
     () => ({
       items: state.items,
       wishlist: state.wishlist,
+      orders: state.orders,
       isCartOpen: state.isCartOpen,
       isWishlistOpen: state.isWishlistOpen,
       toasts: state.toasts,
       ...summary,
       addItem,
+      reorderItems,
       removeItem,
       updateQuantity,
       clearCart,
+      placeOrder,
+      advanceOrderStatus,
+      resetOrderStatus,
       toggleWishlist,
       openCart,
       closeCart,
@@ -276,14 +401,19 @@ export function CartProvider({ children }) {
     [
       state.items,
       state.wishlist,
+      state.orders,
       state.isCartOpen,
       state.isWishlistOpen,
       state.toasts,
       summary,
       addItem,
+      reorderItems,
       removeItem,
       updateQuantity,
       clearCart,
+      placeOrder,
+      advanceOrderStatus,
+      resetOrderStatus,
       toggleWishlist,
       openCart,
       closeCart,

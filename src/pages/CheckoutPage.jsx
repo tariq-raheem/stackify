@@ -84,7 +84,7 @@ function formatExpiryDisplay(value) {
 }
 
 export function CheckoutPage() {
-  const { items, subtotal, shipping, tax, total, clearCart } = useCart()
+  const { items, subtotal, shipping, tax, total, placeOrder } = useCart()
 
   const [step, setStep] = useState(1)
   const [form, setForm] = useState(INITIAL_FORM)
@@ -143,14 +143,14 @@ export function CheckoutPage() {
       total,
     }
 
-    clearCart()
-    setConfirmedOrder(snapshot)
+    const savedOrder = placeOrder(snapshot)
+    setConfirmedOrder(savedOrder)
   }
 
   if (confirmedOrder) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="rounded-3xl border border-border-subtle bg-surface p-8 text-center sm:p-12">
+        <div className="rounded-2xl border border-border-subtle bg-surface p-8 text-center sm:p-12">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-success/30 bg-success/15 text-success">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
@@ -168,8 +168,11 @@ export function CheckoutPage() {
               {confirmedOrder.orderNumber}
             </span>
           </p>
+          <p className="mt-1 font-mono text-xs text-ink-muted">
+            Tracking {confirmedOrder.trackingCode} · Est. delivery {confirmedOrder.estimatedDelivery}
+          </p>
 
-          <div className="mt-8 rounded-2xl border border-border-subtle bg-surface-elevated/60 p-6 text-left">
+          <div className="mt-8 rounded-2xl border border-border-subtle bg-canvas p-6 text-left">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4 text-xs text-ink-secondary">
               <span className="inline-flex items-center gap-2">
                 <PackageCheck className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -221,14 +224,20 @@ export function CheckoutPage() {
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/shop">
+            <Link to={`/orders/${confirmedOrder.orderNumber}`}>
               <Button variant="primary" size="lg">
-                Continue Shopping
+                Track This Order
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </Link>
-            <Link to="/">
-              <Button variant="outline" size="lg">
-                Back to Home
+            <Link to="/orders">
+              <Button variant="dark" size="lg">
+                Order History
+              </Button>
+            </Link>
+            <Link to="/shop">
+              <Button variant="secondary" size="lg">
+                Continue Shopping
               </Button>
             </Link>
           </div>
@@ -309,7 +318,7 @@ export function CheckoutPage() {
         <form
           onSubmit={handlePlaceOrder}
           noValidate
-          className="rounded-3xl border border-border-subtle bg-surface p-6 sm:p-8 lg:col-span-7"
+          className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8 lg:col-span-7"
         >
           {step === 1 && (
             <div className="space-y-5">
@@ -453,7 +462,7 @@ export function CheckoutPage() {
               </h2>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-border-subtle bg-surface-elevated/60 p-4">
+                <div className="rounded-2xl border border-border-subtle bg-canvas p-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-ink-muted uppercase">Ship To</span>
                     <button
@@ -472,7 +481,7 @@ export function CheckoutPage() {
                   <p className="mt-1 text-xs text-ink-muted">{form.email}</p>
                 </div>
 
-                <div className="rounded-2xl border border-border-subtle bg-surface-elevated/60 p-4">
+                <div className="rounded-2xl border border-border-subtle bg-canvas p-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-ink-muted uppercase">Payment</span>
                     <button
@@ -507,7 +516,7 @@ export function CheckoutPage() {
 
         {/* Order Summary Sidebar */}
         <aside className="lg:col-span-5">
-          <div className="sticky top-24 rounded-3xl border border-border-subtle bg-surface p-6 sm:p-7">
+          <div className="sticky top-24 rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7">
             <h2 className="font-display text-lg font-semibold text-ink-primary">
               Order Summary
             </h2>

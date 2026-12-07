@@ -39,7 +39,7 @@ export function ToastViewport() {
             key={toast.id}
             role="status"
             className={cn(
-              'pointer-events-auto animate-fade-in flex items-center gap-3 rounded-xl border bg-surface-elevated/95 px-4 py-3 text-sm text-ink-primary shadow-2xl backdrop-blur-md',
+              'pointer-events-auto animate-fade-in flex items-center gap-3 rounded-xl border bg-canvas/95 px-4 py-3 text-sm text-ink-primary shadow-xl backdrop-blur-md',
               config.border,
             )}
           >
@@ -49,7 +49,7 @@ export function ToastViewport() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-hover hover:text-ink-primary cursor-pointer"
+              className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink-primary cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

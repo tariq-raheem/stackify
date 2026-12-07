@@ -3,21 +3,23 @@ import { cn } from '../../utils/format'
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-accent text-accent-ink font-semibold hover:bg-accent-hover active:translate-y-px shadow-sm shadow-accent/10',
+    'bg-accent text-accent-ink font-semibold hover:bg-accent-hover active:translate-y-px shadow-xs',
+  dark:
+    'bg-ink-primary text-canvas font-semibold hover:bg-ink-primary/88 active:translate-y-px shadow-xs',
   secondary:
-    'bg-surface-elevated text-ink-primary border border-border-subtle hover:bg-surface-hover hover:border-border-strong',
+    'bg-canvas text-ink-primary border border-border-strong hover:bg-surface-elevated hover:border-ink-primary/40',
   outline:
-    'bg-transparent text-ink-primary border border-border-strong hover:border-ink-primary hover:bg-surface-elevated/60',
+    'bg-transparent text-ink-primary border border-border-strong hover:border-ink-primary hover:bg-surface',
   ghost:
     'bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-surface-elevated',
   danger:
-    'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25',
+    'bg-danger/10 text-danger border border-danger/30 hover:bg-danger/20',
 }
 
 const SIZE_CLASSES = {
   sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
   md: 'h-10 px-4 text-sm rounded-xl gap-2',
-  lg: 'h-12 px-6 text-sm rounded-xl gap-2.5',
+  lg: 'h-11 px-5 text-sm rounded-xl gap-2',
   icon: 'h-10 w-10 rounded-xl p-0 justify-center',
 }
 

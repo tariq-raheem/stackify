@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Layers } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '../ui/Button'
 
@@ -17,23 +17,24 @@ export function Footer() {
   }
 
   return (
-    <footer className="border-t border-border-subtle bg-surface/60">
+    <footer className="border-t border-border-subtle bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Link to="/" className="inline-flex items-center gap-2.5 font-display text-lg font-bold">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-ink">
-                <Layers className="h-4 w-4 stroke-[2.4]" aria-hidden="true" />
-              </span>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-ink-primary"
+            >
+              <span aria-hidden="true" className="h-3 w-3 rounded-full bg-accent" />
               <span>STACKIFY</span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-secondary">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-secondary">
               Precision studio hardware, tactile input tools, and architectural objects engineered
               for focused daily work.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-2 md:col-span-4">
+          <div className="grid grid-cols-2 gap-8 md:col-span-4">
             <div>
               <h3 className="font-mono text-xs font-semibold tracking-wider text-ink-primary uppercase">
                 Catalog
@@ -83,6 +84,11 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/orders" className="hover:text-ink-primary">
+                    Order History &amp; Tracker
+                  </Link>
+                </li>
+                <li>
                   <Link to="/checkout" className="hover:text-ink-primary">
                     Checkout
                   </Link>
@@ -96,7 +102,7 @@ export function Footer() {
               Dispatch Notes
             </h3>
             <p className="mt-4 text-sm text-ink-secondary">
-              Get early access to small-batch CNC runs and studio restocks.
+              Early access to small-batch CNC runs and studio restocks.
             </p>
             {subscribed ? (
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-success/30 bg-success/10 px-3.5 py-2.5 text-xs font-medium text-success">
@@ -110,21 +116,23 @@ export function Footer() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@studio.com"
+                  placeholder="Enter email address..."
                   aria-label="Email address for newsletter"
-                  className="h-10 min-w-0 flex-1 rounded-xl border border-border-subtle bg-canvas px-3.5 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                  className="h-10 min-w-0 flex-1 rounded-xl border border-border-subtle bg-canvas px-3.5 text-xs text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
-                <Button type="submit" variant="secondary" size="md">
-                  Join
+                <Button type="submit" variant="primary" size="md" className="font-mono text-xs">
+                  [ JOIN ]
                 </Button>
               </form>
             )}
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-6 text-xs text-ink-muted sm:flex-row sm:items-center">
-          <p>© {CURRENT_YEAR} Stackify Hardware Co. All rights reserved.</p>
-          <p className="font-mono">Free express shipping on orders over $150</p>
+        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-border-subtle pt-6 font-mono text-[11px] text-ink-muted sm:flex-row sm:items-center">
+          <p>
+            © {CURRENT_YEAR} STACKIFY. ALL RIGHTS RESERVED. // MADE FOR FOCUSED TRANSIT.
+          </p>
+          <p>FREE EXPRESS SHIPPING OVER $150</p>
         </div>
       </div>
     </footer>

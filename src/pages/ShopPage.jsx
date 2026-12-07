@@ -41,13 +41,13 @@ function FilterControls({
             onClick={() => onSelectCategory('all')}
             aria-pressed={activeCategory === 'all'}
             className={cn(
-              'flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors cursor-pointer',
+              'flex w-full items-center justify-between rounded-xl px-3 py-2 font-mono text-xs transition-colors cursor-pointer',
               activeCategory === 'all'
                 ? 'bg-accent text-accent-ink font-semibold'
                 : 'text-ink-secondary hover:bg-surface-elevated hover:text-ink-primary',
             )}
           >
-            <span>All Hardware</span>
+            <span>[ All Hardware ]</span>
           </button>
 
           {categories.map((cat) => {
@@ -69,7 +69,7 @@ function FilterControls({
                 <span
                   className={cn(
                     'font-mono text-xs',
-                    selected ? 'text-accent-ink/80' : 'text-ink-muted',
+                    selected ? 'text-accent-ink/85' : 'text-ink-muted',
                   )}
                 >
                   {cat.count}
@@ -100,7 +100,7 @@ function FilterControls({
           step={10}
           value={maxPrice}
           onChange={(event) => onChangeMaxPrice(Number(event.target.value))}
-          className="mt-4 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-surface-elevated accent-amber-500"
+          className="mt-4 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-surface-elevated accent-[#FF4D1A]"
         />
         <div className="mt-2 flex justify-between font-mono text-[11px] text-ink-muted">
           <span>$40</span>
@@ -110,7 +110,7 @@ function FilterControls({
 
       {hasActiveFilters && (
         <div className="border-t border-border-subtle pt-5">
-          <Button variant="outline" size="sm" className="w-full" onClick={onReset}>
+          <Button variant="secondary" size="sm" className="w-full" onClick={onReset}>
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset All Filters
           </Button>
@@ -184,19 +184,19 @@ export function ShopPage() {
   )
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
       <div className="flex flex-col justify-between gap-5 border-b border-border-subtle pb-8 md:flex-row md:items-end">
         <div>
-          <p className="font-mono text-xs tracking-widest text-accent uppercase">Catalog</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
+          <Badge tone="soft-accent">STK // Catalog</Badge>
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
             {category === 'all'
               ? 'All Studio Goods'
               : `${category.charAt(0).toUpperCase()}${category.slice(1)}`}
           </h1>
-          <p className="mt-2 text-sm text-ink-secondary">
+          <p className="mt-2 font-mono text-xs text-ink-secondary">
             {loading
               ? 'Loading inventory...'
-              : `Showing ${products.length} ${products.length === 1 ? 'product' : 'products'}`}
+              : `Showing ${products.length} ${products.length === 1 ? 'instrument' : 'instruments'}`}
           </p>
         </div>
 
@@ -212,7 +212,7 @@ export function ShopPage() {
               onChange={(event) => updateParam('q', event.target.value)}
               placeholder="Filter by keyword..."
               aria-label="Filter catalog by keyword"
-              className="h-10 w-full rounded-xl border border-border-subtle bg-surface pr-8 pl-9 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
+              className="h-10 w-full rounded-xl border border-border-subtle bg-surface pr-8 pl-9 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent focus:bg-canvas focus:outline-none"
             />
             {query && (
               <button
@@ -258,12 +258,12 @@ export function ShopPage() {
 
       {hasActiveFilters && (
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-ink-muted">Active filters:</span>
+          <span className="font-mono text-xs text-ink-muted">Active filters:</span>
           {category !== 'all' && (
             <button
               type="button"
               onClick={() => updateParam('category', 'all', 'all')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated px-3 py-1 text-xs text-ink-primary hover:border-accent cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-medium text-ink-primary hover:border-accent cursor-pointer"
             >
               Category: {category}
               <X className="h-3 w-3" aria-hidden="true" />
@@ -273,7 +273,7 @@ export function ShopPage() {
             <button
               type="button"
               onClick={() => updateParam('q', '')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated px-3 py-1 text-xs text-ink-primary hover:border-accent cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-medium text-ink-primary hover:border-accent cursor-pointer"
             >
               Search: &ldquo;{query}&rdquo;
               <X className="h-3 w-3" aria-hidden="true" />
@@ -283,7 +283,7 @@ export function ShopPage() {
             <button
               type="button"
               onClick={() => updateParam('maxPrice', DEFAULT_MAX_PRICE, DEFAULT_MAX_PRICE)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface-elevated px-3 py-1 text-xs text-ink-primary hover:border-accent cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-medium text-ink-primary hover:border-accent cursor-pointer"
             >
               Under {formatCurrency(maxPrice)}
               <X className="h-3 w-3" aria-hidden="true" />
@@ -292,7 +292,7 @@ export function ShopPage() {
           <button
             type="button"
             onClick={resetAllFilters}
-            className="ml-1 text-xs font-medium text-accent hover:underline cursor-pointer"
+            className="ml-1 text-xs font-semibold text-accent hover:underline cursor-pointer"
           >
             Clear all
           </button>
@@ -323,9 +323,9 @@ export function ShopPage() {
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-border-subtle bg-surface px-6 py-20 text-center">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-border-subtle bg-surface px-6 py-20 text-center">
               <Badge tone="default">0 Results</Badge>
-              <h2 className="mt-4 font-display text-2xl font-semibold text-ink-primary">
+              <h2 className="mt-4 font-display text-2xl font-bold text-ink-primary">
                 No gear matches your filters
               </h2>
               <p className="mt-2 max-w-md text-sm text-ink-secondary">

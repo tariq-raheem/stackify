@@ -42,7 +42,7 @@ export function WishlistModal() {
     >
       {savedProducts.length === 0 ? (
         <div className="flex flex-col items-center py-12 text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-subtle bg-surface-elevated text-ink-muted">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-subtle bg-surface text-ink-muted">
             <Heart className="h-5 w-5" aria-hidden="true" />
           </div>
           <p className="font-display text-base font-medium text-ink-primary">
@@ -81,7 +81,7 @@ export function WishlistModal() {
               </div>
               <div className="flex items-center gap-1.5">
                 <Button
-                  variant="secondary"
+                  variant="dark"
                   size="sm"
                   disabled={product.stock <= 0}
                   onClick={() => handleMoveToBag(product)}
@@ -93,7 +93,7 @@ export function WishlistModal() {
                   type="button"
                   onClick={() => toggleWishlist(product)}
                   aria-label={`Remove ${product.title} from wishlist`}
-                  className="rounded-lg p-2 text-ink-muted hover:bg-surface-elevated hover:text-danger cursor-pointer"
+                  className="rounded-lg p-2 text-ink-muted hover:bg-surface hover:text-danger cursor-pointer"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

@@ -23,7 +23,7 @@ export function ProductImage({
       >
         <div
           aria-hidden="true"
-          className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-strong bg-surface-elevated text-accent"
+          className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-border-strong bg-canvas text-accent"
         >
           <Package className="h-5 w-5" />
         </div>
@@ -53,8 +53,7 @@ export function ProductImage({
         onLoad={() => setIsLoaded(true)}
         onError={() => setHasError(true)}
         className={cn(
-          'h-full w-full object-cover transition-all duration-500',
-          isLoaded ? 'opacity-100' : 'opacity-0',
+          'h-full w-full object-cover transition-transform duration-500',
           imgClassName,
         )}
       />

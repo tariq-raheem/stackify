@@ -112,7 +112,7 @@ function ProductDetailContent({ product, related }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs text-ink-muted">
+      <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 font-mono text-xs text-ink-muted">
         <Link to="/" className="hover:text-ink-primary">
           Home
         </Link>
@@ -133,7 +133,7 @@ function ProductDetailContent({ product, related }) {
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-4 lg:col-span-7">
-          <div className="aspect-[4/3.8] overflow-hidden rounded-3xl border border-border-subtle bg-surface">
+          <div className="aspect-[4/3.8] overflow-hidden rounded-2xl border border-border-subtle bg-surface">
             <ProductImage
               src={images[activeImageIndex]}
               alt={`${product.title} view ${activeImageIndex + 1}`}
@@ -154,8 +154,8 @@ function ProductDetailContent({ product, related }) {
                   className={cn(
                     'aspect-square overflow-hidden rounded-xl border transition-all cursor-pointer',
                     idx === activeImageIndex
-                      ? 'border-accent ring-2 ring-accent/40'
-                      : 'border-border-subtle opacity-70 hover:opacity-100',
+                      ? 'border-accent ring-2 ring-accent/35'
+                      : 'border-border-subtle opacity-75 hover:opacity-100',
                   )}
                 >
                   <ProductImage src={src} alt="" category={product.category} />
@@ -228,12 +228,12 @@ function ProductDetailContent({ product, related }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex h-12 items-center rounded-xl border border-border-subtle bg-surface px-1">
+            <div className="inline-flex h-11 items-center rounded-xl border border-border-subtle bg-surface px-1">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Decrease quantity"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-elevated hover:text-ink-primary cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-elevated hover:text-ink-primary cursor-pointer"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -248,7 +248,7 @@ function ProductDetailContent({ product, related }) {
                 disabled={quantity >= product.stock}
                 onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
                 aria-label="Increase quantity"
-                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-elevated hover:text-ink-primary disabled:opacity-35 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-elevated hover:text-ink-primary disabled:opacity-35 cursor-pointer"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -294,11 +294,11 @@ function ProductDetailContent({ product, related }) {
           )}
 
           <div className="grid grid-cols-2 gap-3 text-xs text-ink-secondary">
-            <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface/60 p-3">
+            <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface p-3">
               <Truck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>Free shipping over $150</span>
             </div>
-            <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface/60 p-3">
+            <div className="flex items-center gap-2.5 rounded-xl border border-border-subtle bg-surface p-3">
               <ShieldCheck className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>2-year studio warranty</span>
             </div>
@@ -311,13 +311,13 @@ function ProductDetailContent({ product, related }) {
           <div className="mb-8 flex items-end justify-between">
             <div>
               <p className="font-mono text-xs tracking-widest text-accent uppercase">
-                Pair With
+                STK // Pair With
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-ink-primary">
                 Complementary Gear
               </h2>
             </div>
-            <Link to="/shop" className="text-sm font-medium text-ink-secondary hover:text-accent">
+            <Link to="/shop" className="font-mono text-xs font-medium text-ink-secondary hover:text-accent">
               View all
             </Link>
           </div>

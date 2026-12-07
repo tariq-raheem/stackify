@@ -57,7 +57,7 @@ export function Modal({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-ink-primary/35 backdrop-blur-xs transition-opacity"
       />
 
       <div
@@ -67,7 +67,7 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'relative z-10 flex flex-col border-border-subtle bg-surface text-ink-primary shadow-2xl outline-none',
+          'relative z-10 flex flex-col border-border-subtle bg-canvas text-ink-primary shadow-2xl outline-none',
           isDrawer
             ? 'animate-slide-in-right h-full w-full max-w-md border-l'
             : 'animate-fade-in max-h-[90vh] w-full max-w-lg rounded-2xl border',
@@ -87,7 +87,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="rounded-xl p-2 text-ink-secondary transition-colors hover:bg-surface-elevated hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+            className="rounded-xl p-2 text-ink-secondary transition-colors hover:bg-surface hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -96,7 +96,7 @@ export function Modal({
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
 
         {footer && (
-          <div className="border-t border-border-subtle bg-surface-elevated/50 px-6 py-4">
+          <div className="border-t border-border-subtle bg-surface px-6 py-4">
             {footer}
           </div>
         )}

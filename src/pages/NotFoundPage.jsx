@@ -6,7 +6,7 @@ import { Button } from '../components/ui/Button'
 export function NotFoundPage() {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
-      <Badge tone="accent">404 — Route Not Found</Badge>
+      <Badge tone="accent">404 // Route Not Found</Badge>
       <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-ink-primary">
         Page outside our inventory
       </h1>
@@ -22,7 +22,7 @@ export function NotFoundPage() {
           </Button>
         </Link>
         <Link to="/shop">
-          <Button variant="outline" size="lg">
+          <Button variant="secondary" size="lg">
             Browse Catalog
           </Button>
         </Link>

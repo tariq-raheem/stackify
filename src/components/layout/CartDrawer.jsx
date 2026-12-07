@@ -72,7 +72,7 @@ export function CartDrawer() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="lg"
                 onClick={clearCart}
                 aria-label="Clear shopping bag"
@@ -87,7 +87,7 @@ export function CartDrawer() {
     >
       {items.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center py-16 text-center">
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-border-subtle bg-surface-elevated text-ink-muted">
+          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-border-subtle bg-surface text-ink-muted">
             <ShoppingBag className="h-7 w-7" aria-hidden="true" />
           </div>
           <h3 className="font-display text-lg font-semibold text-ink-primary">
@@ -109,7 +109,7 @@ export function CartDrawer() {
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="rounded-xl border border-border-subtle bg-surface-elevated/60 p-3">
+          <div className="rounded-xl border border-border-subtle bg-surface p-3.5">
             <div className="mb-2 flex items-center gap-2 text-xs text-ink-secondary">
               <Truck className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               <span>
@@ -118,7 +118,7 @@ export function CartDrawer() {
                   : 'Free express shipping applied'}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-elevated">
               <div
                 className="h-full rounded-full bg-accent transition-all duration-300"
                 style={{ width: `${shippingProgress}%` }}
@@ -155,14 +155,14 @@ export function CartDrawer() {
                       type="button"
                       onClick={() => removeItem(item.key)}
                       aria-label={`Remove ${item.title} from bag`}
-                      className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface-elevated hover:text-danger cursor-pointer"
+                      className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-danger cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-lg border border-border-subtle bg-surface-elevated">
+                    <div className="inline-flex items-center rounded-lg border border-border-subtle bg-surface">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.key, item.quantity - 1)}
@@ -173,7 +173,7 @@ export function CartDrawer() {
                       </button>
                       <span
                         aria-label="Quantity"
-                        className="min-w-7 text-center font-mono text-xs font-medium text-ink-primary"
+                        className="min-w-7 text-center font-mono text-xs font-semibold text-ink-primary"
                       >
                         {item.quantity}
                       </span>
